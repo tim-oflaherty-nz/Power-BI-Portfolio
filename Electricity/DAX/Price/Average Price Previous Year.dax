@@ -1,0 +1,9 @@
+IF (
+    HASONEVALUE ( 'Date'[Year] ),
+    VAR LastDay = [Latest Price Date]
+    RETURN
+        CALCULATE (
+            [Average Price],
+            SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( 'Date'[Date] ), KEEPFILTERS ( 'Date'[Date] <= LastDay ) ) )
+        )
+)

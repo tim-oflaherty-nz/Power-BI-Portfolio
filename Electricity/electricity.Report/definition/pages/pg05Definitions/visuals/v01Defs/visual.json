@@ -1,0 +1,257 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "v01Defs",
+  "position": {
+    "x": 30,
+    "y": 90,
+    "z": 3000,
+    "height": 970,
+    "width": 900,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Definitions",
+                    "textStyle": {
+                      "fontSize": "18pt",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Wholesale price - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "What generators are paid and large buyers pay for each megawatt-hour (MWh), set every half-hour. Household bills also include lines charges, retail costs and GST, and most households are on fixed prices.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Node - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "A point on the national grid with its own price. The files cover 257 nodes since 2020, with 239 to 246 priced on any one day.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Trading period - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "A half-hour. A normal day has 48. The day clocks go forward has 46 and the day they go back has 50. Charts by time of day use clock time.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "National price - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The simple average of all nodes in the half-hour. It isn't weighted by how much power each node uses, so it will differ from published demand-weighted averages.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Reference nodes - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Otahuhu (Auckland), Haywards (Wellington) and Benmore (Waitaki), the 220 kV points OTA2201, HAY2201 and BEN2201. They are common benchmarks for the two islands.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Spike - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "A half-hour when the national price is at or above the threshold in the slicer. $300 is my starting point, not an official definition. The Overview page always uses $300.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Share of cost for a constant user - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "For someone drawing the same power all day, every day, at the national price: the part of the bill that falls in spike half-hours.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Otahuhu less Benmore - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Positive when Auckland pays more than the Waitaki hydro stations are paid. Losses and limits on moving power north widen it.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Furthest above and below - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The cards on the Regional prices page only consider nodes priced on at least 90% of the days selected. The table lists every node.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Difference from national - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Each node is compared with the all-node average over the dates that node has prices. New nodes are not measured against years before they opened.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Renewable - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Hydro, geothermal, wind, solar and wood. Gas, coal and diesel are thermal.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Average output - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Megawatt-hours divided by hours, in megawatts (MW).",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Change on a year earlier - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Compares the same dates in both years, so 2026 to date is set against the same part of 2025.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

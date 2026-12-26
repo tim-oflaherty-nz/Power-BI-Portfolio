@@ -1,0 +1,119 @@
+Plant Key,Plant,Fuel,Fuel Order,Fuel Group,Grid Point,Network Code
+ARA2201|MRPL|aratiatia,Aratiatia,Hydro,1,Renewable,ARA2201,MRPL
+ARG1101|CNIR|argyle_wairau,Argyle and Wairau,Hydro,1,Renewable,ARG1101,CNIR
+ARG1101|TRUS|argyle_wairau,Argyle and Wairau,Hydro,1,Renewable,ARG1101,TRUS
+ARI1101|MRPL|arapuni,Arapuni,Hydro,1,Renewable,ARI1101,MRPL
+ARI1102|MRPL|arapuni,Arapuni,Hydro,1,Renewable,ARI1102,MRPL
+ARI1102|POCO|arapuni,Arapuni,Hydro,1,Renewable,ARI1102,POCO
+ASB0661|EASH|Lauriston,Lauriston,Solar,4,Renewable,ASB0661,EASH
+ASB0661|EASH|highbank,Highbank,Hydro,1,Renewable,ASB0661,EASH
+ATI2201|MRPL|atiamuri,Atiamuri,Hydro,1,Renewable,ATI2201,MRPL
+AVI2201|MERI|aviemore,Aviemore,Hydro,1,Renewable,AVI2201,MERI
+BEN2202|MERI|benmore,Benmore,Hydro,1,Renewable,BEN2202,MERI
+BPE0331|POCO|twf_12,Tararua Wind Farm stages 1-2,Wind,3,Renewable,BPE0331,POCO
+BRB0331|MERI|ruakākā_energy_park,Ruakākā Energy Park,Battery,9,Battery,BRB0331,MERI
+BRB0331|NPOW|ruakākā_energy_park,Ruakākā Energy Park,Battery,9,Battery,BRB0331,NPOW
+BWK1101|CNIR|waipori,Waipori,Hydro,1,Renewable,BWK1101,CNIR
+BWK1101|TRUS|waipori,Waipori,Hydro,1,Renewable,BWK1101,TRUS
+CML0331|DUNE|roaring_meg,Roaring Meg,Hydro,1,Renewable,CML0331,DUNE
+COL0661|CNIR|coleridge,Coleridge,Hydro,1,Renewable,COL0661,CNIR
+COL0661|TRUS|coleridge,Coleridge,Hydro,1,Renewable,COL0661,TRUS
+CYD0331|DUNE|teviot,Teviot,Hydro,1,Renewable,CYD0331,DUNE
+CYD2201|CTCT|clyde,Clyde,Hydro,1,Renewable,CYD2201,CTCT
+DVK0111|DSFL|dannevirke_solar_farm,Dannevirke Solar Farm,Solar,4,Renewable,DVK0111,DSFL
+DVK0111|SCAN|dannevirke_solar_farm,Dannevirke Solar Farm,Solar,4,Renewable,DVK0111,SCAN
+EDG0331|HEDL|Rangitaiki,Rangitaiki,Solar,4,Renewable,EDG0331,HEDL
+GLN0332|NZST|glenbrook_kilns,Glenbrook Kilns,Gas,6,Thermal,GLN0332,NZST
+GOR0331|TPCO|KaiweraDowns,Kaiwera Downs stage 1,Wind,3,Renewable,GOR0331,TPCO
+HAM0331|RUAK|matangi_solar_farm,Matangi Solar Farm,Solar,4,Renewable,HAM0331,RUAK
+HAM0331|WAIK|matangi_solar_farm,Matangi Solar Farm,Solar,4,Renewable,HAM0331,WAIK
+HLY0331|WAIK|rotohiko,Rotohiko,Battery,9,Battery,HLY0331,WAIK
+HLY2201|GENE|huntly_1_4,Huntly units 1-4,Coal,7,Thermal,HLY2201,GENE
+HLY2201|GENE|huntly_e3p,Huntly e3p,Gas,6,Thermal,HLY2201,GENE
+HLY2201|GENE|huntly_p40,Huntly p40,Gas,6,Thermal,HLY2201,GENE
+HRP2201|MERI|Harapaki,Harapaki,Wind,3,Renewable,HRP2201,MERI
+HWA1101|CNIR|patea,Patea,Hydro,1,Renewable,HWA1101,CNIR
+HWA1101|KIWI|whareroa,Whareroa,Gas,6,Thermal,HWA1101,KIWI
+HWA1101|TRUS|patea,Patea,Hydro,1,Renewable,HWA1101,TRUS
+HWA1102|KIWI|whareroa,Whareroa,Gas,6,Thermal,HWA1102,KIWI
+HWB0331|DUNE|Waipori,Waipori,Hydro,1,Renewable,HWB0331,DUNE
+ISL0661|ORON|kōwhai_park_solar_farm,Kōwhai Park Solar Farm,Solar,4,Renewable,ISL0661,ORON
+JRD1101|TGTL|junctionroad,Junction Road,Gas,6,Thermal,JRD1101,TGTL
+JRD1101|TODD|junctionroad,Junction Road,Gas,6,Thermal,JRD1101,TODD
+KAW0111|HEDL|kawerau,Kawerau,Geothermal,2,Renewable,KAW0111,HEDL
+KAW0112|CHHE|norskeskog,Norske Skog Kawerau,Geothermal,2,Renewable,KAW0112,CHHE
+KAW0112|SKOG|norskeskog,Norske Skog Kawerau,Geothermal,2,Renewable,KAW0112,SKOG
+KAW1101|KRGL|kawerau_new,Kawerau (KGL),Geothermal,2,Renewable,KAW1101,KRGL
+KAW2201|TAOM|kawerau_(topp2),Kawerau TOPP2,Geothermal,2,Renewable,KAW2201,TAOM
+KIN0112|POCO|kinleith,Kinleith,Wood,5,Renewable,KIN0112,POCO
+KIW2201|MRPL|kaiwera_downs_(stage_2),Kaiwera Downs stage 2,Wind,3,Renewable,KIW2201,MRPL
+KOE1101|TOPE|Kohira,Kohira,Solar,4,Renewable,KOE1101,TOPE
+KOE1101|TOPE|Pukenui,Pukenui,Solar,4,Renewable,KOE1101,TOPE
+KOE1101|TOPE|ngawha,Ngawha,Geothermal,2,Renewable,KOE1101,TOPE
+KPA1101|KAPE|kapuni,Kapuni,Gas,6,Thermal,KPA1101,KAPE
+KPO1101|MRPL|karapiro,Karapiro,Hydro,1,Renewable,KPO1101,MRPL
+KPU0661|POCO|pāmu_rā_ki_whitianga_solar_farm,Pāmu Rā Ki Whitianga Solar Farm,Solar,4,Renewable,KPU0661,POCO
+LTN0331|POCO|twf_12,Tararua Wind Farm stages 1-2,Wind,3,Renewable,LTN0331,POCO
+LTN2201|MRPL|turitea,Turitea,Wind,3,Renewable,LTN2201,MRPL
+MAN2201|MERI|manapouri,Manapouri,Hydro,1,Renewable,MAN2201,MERI
+MAT1101|BOPD|aniwhenua,Aniwhenua,Hydro,1,Renewable,MAT1101,BOPD
+MAT1101|TRUS|matahina,Matahina,Hydro,1,Renewable,MAT1101,TRUS
+MHO0331|ELEC|mangahao,Mangahao,Hydro,1,Renewable,MHO0331,ELEC
+MKE1101|TGTL|McKee,McKee,Gas,6,Thermal,MKE1101,TGTL
+MKE1101|TODD|McKee,McKee,Gas,6,Thermal,MKE1101,TODD
+MPE1101|NPOW|kaiwaikawe_wind_farm,Kaiwaikawe Wind Farm,Wind,3,Renewable,MPE1101,NPOW
+MTI2201|MRPL|maraetai,Maraetai,Hydro,1,Renewable,MTI2201,MRPL
+MTO0331|NPOW|papareireiā_solar_at_maungaturoto,Papareireiā Solar Farm,Solar,4,Renewable,MTO0331,NPOW
+NAP2201|NAPJ|nap,Nga Awa Purua,Geothermal,2,Renewable,NAP2201,NAPJ
+NAP2202|MRPL|Ngatamariki,Ngatamariki,Geothermal,2,Renewable,NAP2202,MRPL
+NMA0331|TPCO|white_hill,White Hill,Wind,3,Renewable,NMA0331,TPCO
+NSY0331|OTPO|paerau,Paerau,Hydro,1,Renewable,NSY0331,OTPO
+OHA2201|MERI|ohau_a,Ohau A,Hydro,1,Renewable,OHA2201,MERI
+OHB2201|MERI|ohau_b,Ohau B,Hydro,1,Renewable,OHB2201,MERI
+OHC2201|MERI|ohau_c,Ohau C,Hydro,1,Renewable,OHC2201,MERI
+OHG1101|CNIR|patea_unit_1,Patea,Hydro,1,Renewable,OHG1101,CNIR
+OHG1101|CNIR|patea_unit_2,Patea,Hydro,1,Renewable,OHG1101,CNIR
+OHG1101|CNIR|patea_unit_3,Patea,Hydro,1,Renewable,OHG1101,CNIR
+OHK2201|MRPL|ohakuri,Ohakuri,Hydro,1,Renewable,OHK2201,MRPL
+OKI2201|CTCT|ohaaki,Ohaaki,Geothermal,2,Renewable,OKI2201,CTCT
+PPI2201|CTCT|poihipi,Poihipi,Geothermal,2,Renewable,PPI2201,CTCT
+ROT1101|CNIR|wheao_flaxy,Wheao and Flaxy,Hydro,1,Renewable,ROT1101,CNIR
+ROT1101|TRUS|wheao_flaxy,Wheao and Flaxy,Hydro,1,Renewable,ROT1101,TRUS
+ROX1101|CTCT|roxburgh,Roxburgh,Hydro,1,Renewable,ROX1101,CTCT
+ROX2201|CTCT|roxburgh,Roxburgh,Hydro,1,Renewable,ROX2201,CTCT
+RPO2201|GENE|rangipo,Rangipo,Hydro,1,Renewable,RPO2201,GENE
+SFD2201|CTCT|stratford,Stratford,Gas,6,Thermal,SFD2201,CTCT
+STK0661|TASM|cobb,Cobb,Hydro,1,Renewable,STK0661,TASM
+SWN2201|MRPL|southdown,Southdown,Gas,6,Thermal,SWN2201,MRPL
+TAB0331|HAWK|te_huka_3,Te Huka 3,Geothermal,2,Renewable,TAB0331,HAWK
+TAB2201|CTCT|Tauhara,Tauhara,Geothermal,2,Renewable,TAB2201,CTCT
+TGA0331|POCO|kaimai,Kaimai,Hydro,1,Renewable,TGA0331,POCO
+THI2201|CTCT|te_mihi,Te Mihi,Geothermal,2,Renewable,THI2201,CTCT
+TKA0111|GENE|tekapo_a,Tekapo A,Hydro,1,Renewable,TKA0111,GENE
+TKB2201|GENE|tekapo_b,Tekapo B,Hydro,1,Renewable,TKB2201,GENE
+TKU2201|GENE|tokaanu,Tokaanu,Hydro,1,Renewable,TKU2201,GENE
+TMK0331|ALPE|clandeboye_solar_farm,Clandeboye Solar Farm,Solar,4,Renewable,TMK0331,ALPE
+TUI1101|EAST|waikaremoana,Waikaremoana,Hydro,1,Renewable,TUI1101,EAST
+TUI1101|GENE|waikaremoana,Waikaremoana,Hydro,1,Renewable,TUI1101,GENE
+TWC2201|TRPG|te_rere_hau,Te Rere Hau,Wind,3,Renewable,TWC2201,TRPG
+TWC2201|TRPG|twf_3,Tararua Wind Farm stage 3,Wind,3,Renewable,TWC2201,TRPG
+TWH0331|WAIK|te_rapa,Te Rapa,Gas,6,Thermal,TWH0331,WAIK
+TWH0331|WAIK|te_uku,Te Uku,Wind,3,Renewable,TWH0331,WAIK
+WAI0331|HEDL|te_herenga_o_te_rā_solar_farm,Te Herenga O Te Rā Solar Farm,Solar,4,Renewable,WAI0331,HEDL
+WAI0331|LODE|te_herenga_o_te_rā_solar_farm,Te Herenga O Te Rā Solar Farm,Solar,4,Renewable,WAI0331,LODE
+WDV1101|MERI|te_apiti,Te Apiti,Wind,3,Renewable,WDV1101,MERI
+WHI2201|CTCT|whirinaki,Whirinaki,Diesel,8,Thermal,WHI2201,CTCT
+WHU1101|HENZ|tauhei_solar_farm,Tauhei Solar Farm,Solar,4,Renewable,WHU1101,HENZ
+WIL0331|CKHK|mill_creek,Mill Creek,Wind,3,Renewable,WIL0331,CKHK
+WKM2201|MRPL|whakamaru,Whakamaru,Hydro,1,Renewable,WKM2201,MRPL
+WKM2201|TUAR|mokai,Mokai,Geothermal,2,Renewable,WKM2201,TUAR
+WPA2201|MRPL|waipapa,Waipapa,Hydro,1,Renewable,WPA2201,MRPL
+WPG0331|TRPG|waipori,Waipori,Hydro,1,Renewable,WPG0331,TRPG
+WRK0331|HAWK|rotokawa,Rotokawa,Geothermal,2,Renewable,WRK0331,HAWK
+WRK0331|HAWK|tehuka,Te Huka,Geothermal,2,Renewable,WRK0331,HAWK
+WRK2201|CTCT|wairakei,Wairakei,Geothermal,2,Renewable,WRK2201,CTCT
+WTK0111|MERI|waitaki,Waitaki,Hydro,1,Renewable,WTK0111,MERI
+WTK0111|WATA|waitaki,Waitaki,Hydro,1,Renewable,WTK0111,WATA
+WVY1101|WPWF|waipipi,Waipipi,Wind,3,Renewable,WVY1101,WPWF
+WWD1102|MERI|west_wind,West Wind,Wind,3,Renewable,WWD1102,MERI
+WWD1103|MERI|west_wind,West Wind,Wind,3,Renewable,WWD1103,MERI

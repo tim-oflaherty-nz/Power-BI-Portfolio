@@ -1,0 +1,53 @@
+/// Clock half-hours, 00:00 to 23:30
+table Time
+	lineageTag: 097038c8-a766-5771-bd40-947040a28226
+
+	column 'Half Hour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a644fc8-46ae-523d-9fa8-3d9a7f4da0e7
+		summarizeBy: none
+		sourceColumn: [Half Hour]
+
+	/// Start of the half-hour, clock time
+	column Time
+		dataType: string
+		lineageTag: 994322a1-9088-52e3-8ad8-fae622f1e852
+		summarizeBy: none
+		sourceColumn: [Time]
+		sortByColumn: 'Half Hour'
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: eff41bdb-d815-53a1-9dfa-e59ef16d3654
+		summarizeBy: none
+		sourceColumn: [Hour]
+
+	column 'Part of Day'
+		dataType: string
+		lineageTag: f6fe4eb6-d902-5558-be96-a6876a5c8948
+		summarizeBy: none
+		sourceColumn: [Part of Day]
+		sortByColumn: 'Part Order'
+
+	column 'Part Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a59d60b0-6dc3-5a7b-8fe3-e43a4cfd70dc
+		summarizeBy: none
+		sourceColumn: [Part Order]
+
+	partition Time = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    SELECTCOLUMNS ( GENERATESERIES ( 1, 48, 1 ), "Half Hour", [Value] ),
+				    "Time", FORMAT ( ( [Half Hour] - 1 ) / 48, "hh:nn" ),
+				    "Hour", INT ( ( [Half Hour] - 1 ) / 2 ),
+				    "Part of Day", SWITCH ( TRUE (), [Half Hour] <= 12, "Overnight", [Half Hour] <= 20, "Morning peak", [Half Hour] <= 34, "Daytime", [Half Hour] <= 42, "Evening peak", "Late evening" ),
+				    "Part Order", SWITCH ( TRUE (), [Half Hour] <= 12, 1, [Half Hour] <= 20, 2, [Half Hour] <= 34, 3, [Half Hour] <= 42, 4, 5 )
+				)
+

@@ -1,0 +1,56 @@
+/// Generating plants with fuel. The source's two sets of fuel codes are merged.
+table Plants
+	lineageTag: 1d2dafca-7434-55e9-91a8-a650e11bf368
+
+	column 'Plant Key'
+		dataType: string
+		isHidden
+		lineageTag: a597bbaf-b64a-51f6-9883-2b7972f6d2b9
+		summarizeBy: none
+		sourceColumn: Plant Key
+
+	column Plant
+		dataType: string
+		lineageTag: ca28dbf4-95cc-5494-89a0-bde41647a6f3
+		summarizeBy: none
+		sourceColumn: Plant
+
+	column Fuel
+		dataType: string
+		lineageTag: b07839cb-55ab-5ac2-b9b9-4feb75bc4b4e
+		summarizeBy: none
+		sourceColumn: Fuel
+		sortByColumn: 'Fuel Order'
+
+	column 'Fuel Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 98066930-6e82-5fb9-b1d1-de53a4cc9ff4
+		summarizeBy: none
+		sourceColumn: Fuel Order
+
+	column 'Fuel Group'
+		dataType: string
+		lineageTag: 1e4c7881-caca-5b52-9d8e-4a336b082a16
+		summarizeBy: none
+		sourceColumn: Fuel Group
+
+	column 'Grid Point'
+		dataType: string
+		lineageTag: 0d210125-f140-568f-89ee-84bbeacfa6fb
+		summarizeBy: none
+		sourceColumn: Grid Point
+
+	partition Plants = m
+		mode: import
+		source =
+				let
+				    Source = fnReference("Plants.csv"),
+				    Slim = Table.RemoveColumns(Source, {"Network Code"}),
+				    Typed = Table.TransformColumnTypes(Slim, {{"Fuel Order", Int64.Type}}, "en-NZ")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

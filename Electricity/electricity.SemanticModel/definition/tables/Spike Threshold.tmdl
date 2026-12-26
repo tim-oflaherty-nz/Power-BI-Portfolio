@@ -1,0 +1,21 @@
+/// Slicer values for the price at which a half-hour counts as a spike
+table 'Spike Threshold'
+	lineageTag: 6352756f-236d-5e14-97f2-ebee0f71fb5a
+
+	column Label
+		dataType: string
+		lineageTag: 6cac2bb6-ec3c-515a-b6b4-3a82b499f133
+		summarizeBy: none
+		sourceColumn: [Label]
+		sortByColumn: Threshold
+
+	column Threshold
+		dataType: int64
+		lineageTag: 08be2e42-d5f6-52ee-a51f-add2c8c58c7c
+		summarizeBy: none
+		sourceColumn: [Threshold]
+
+	partition 'Spike Threshold' = calculated
+		mode: import
+		source = DATATABLE ( "Label", STRING, "Threshold", INTEGER, { { "$200", 200 }, { "$300", 300 }, { "$500", 500 }, { "$1,000", 1000 }, { "$2,000", 2000 } } )
+

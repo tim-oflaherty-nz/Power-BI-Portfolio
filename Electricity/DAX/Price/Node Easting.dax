@@ -1,0 +1,1 @@
+IF ( NOT ISBLANK ( [Average Price] ), AVERAGE ( Nodes[Easting] ) )

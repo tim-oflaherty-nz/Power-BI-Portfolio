@@ -1,0 +1,69 @@
+/// Final energy price for each node and half-hour, NZD per MWh
+table Prices
+	lineageTag: d15d62fa-8815-59f0-9f39-5ed6026d5c8d
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 1ac85699-9af3-577f-b954-f1ba8c7c3df4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Trading Period'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31ab178a-3c82-5913-93eb-d528bfe15be6
+		summarizeBy: none
+		sourceColumn: Trading Period
+
+	column 'Half Hour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43e9df82-7d40-54eb-bedb-181e651a2a64
+		summarizeBy: none
+		sourceColumn: Half Hour
+
+	column Node
+		dataType: string
+		isHidden
+		lineageTag: 0e21b59f-f8bf-5bb0-92ba-2a9ad94f097e
+		summarizeBy: none
+		sourceColumn: Node
+
+	column Price
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: f9c6dd8c-6baf-51c1-b8ed-24dbaebb2fd3
+		summarizeBy: none
+		sourceColumn: Price
+
+	partition Prices = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(AllFiles, each [Sub] = "data\prices\" and Text.Contains([Name], "_FinalEnergyPrices")),
+				    // Days that have their own file. They replace the same day in a monthly file marked incomplete.
+				    OwnDays = List.Buffer(List.Transform(
+				        List.Select(Files[Name], each Text.PositionOf(_, "_") = 8),
+				        each #date(Number.FromText(Text.Start(_, 4)), Number.FromText(Text.Middle(_, 4, 2)), Number.FromText(Text.Middle(_, 6, 2))))),
+				    Read = (content as binary, name as text) as table =>
+				        let
+				            Csv = Csv.Document(content, [Delimiter = ",", Columns = {"Date", "Trading Period", "Node", "Price"}, Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+				            Body = Table.Skip(Csv, 1),
+				            Typed = Table.TransformColumnTypes(Body, {{"Date", type date}, {"Trading Period", Int64.Type}, {"Node", type text}, {"Price", Currency.Type}}, "en-NZ"),
+				            Kept = if Text.Contains(name, "_incomplete") then Table.SelectRows(Typed, each not List.Contains(OwnDays, [Date])) else Typed
+				        in
+				            Kept,
+				    Combined = Table.Combine(Table.AddColumn(Files, "Data", each Read([Content], [Name]))[Data]),
+				    Clock = Table.AddColumn(Combined, "Half Hour", each fnHalfHour([Date], [Trading Period]), Int64.Type)
+				in
+				    Clock
+
+	annotation PBI_ResultType = Table
+

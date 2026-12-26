@@ -1,0 +1,2 @@
+VAR T = [Threshold]
+RETURN DIVIDE ( CALCULATE ( SUM ( 'Half Hours'[National Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) ) + 0, SUM ( 'Half Hours'[National Price] ) )

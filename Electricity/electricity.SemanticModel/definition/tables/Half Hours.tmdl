@@ -1,0 +1,90 @@
+/// One row per half-hour: the all-node average, the highest node and three reference nodes. Keeps spike measures fast.
+table 'Half Hours'
+	lineageTag: c12fb83d-cf4f-592d-b3ef-5dda36e50155
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: b85f320d-1da2-5e43-b751-6e222a16147d
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column 'Trading Period'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 464d2cd0-fb6e-584d-b703-832490afe858
+		summarizeBy: none
+		sourceColumn: [Trading Period]
+
+	column 'Half Hour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: afd21719-9657-5743-a0ab-64fe8c925009
+		summarizeBy: none
+		sourceColumn: [Half Hour]
+
+	column 'National Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 1f2ab1db-6c0c-504e-a6ce-b5890ffb1b7e
+		summarizeBy: none
+		sourceColumn: [National Price]
+
+	column 'Highest Node Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 43bdf9b2-70f7-5742-8e0a-12e5d28d2245
+		summarizeBy: none
+		sourceColumn: [Highest Node Price]
+
+	column 'Otahuhu Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: e7cc89e0-6580-59a8-8554-cf2d8add704f
+		summarizeBy: none
+		sourceColumn: [Otahuhu Price]
+
+	column 'Haywards Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 74cf6e9a-4d8d-5dd3-9b3e-9ceabc81bb6a
+		summarizeBy: none
+		sourceColumn: [Haywards Price]
+
+	column 'Benmore Price'
+		dataType: double
+		isHidden
+		formatString: \$#,0.00;-\$#,0.00;\$0.00
+		lineageTag: 0d2b7bee-e644-53b5-8d00-7b58bf8d3412
+		summarizeBy: none
+		sourceColumn: [Benmore Price]
+
+	partition 'Half Hours' = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS (
+				    ADDCOLUMNS (
+				        SUMMARIZE ( Prices, Prices[Date], Prices[Trading Period], Prices[Half Hour] ),
+				        "@Avg", CALCULATE ( AVERAGE ( Prices[Price] ) ),
+				        "@Max", CALCULATE ( MAX ( Prices[Price] ) ),
+				        "@Ota", CALCULATE ( AVERAGE ( Prices[Price] ), Prices[Node] = "OTA2201" ),
+				        "@Hay", CALCULATE ( AVERAGE ( Prices[Price] ), Prices[Node] = "HAY2201" ),
+				        "@Ben", CALCULATE ( AVERAGE ( Prices[Price] ), Prices[Node] = "BEN2201" )
+				    ),
+				    "Date", Prices[Date],
+				    "Trading Period", Prices[Trading Period],
+				    "Half Hour", Prices[Half Hour],
+				    "National Price", CONVERT ( [@Avg], DOUBLE ),
+				    "Highest Node Price", CONVERT ( [@Max], DOUBLE ),
+				    "Otahuhu Price", CONVERT ( [@Ota], DOUBLE ),
+				    "Haywards Price", CONVERT ( [@Hay], DOUBLE ),
+				    "Benmore Price", CONVERT ( [@Ben], DOUBLE )
+				)
+

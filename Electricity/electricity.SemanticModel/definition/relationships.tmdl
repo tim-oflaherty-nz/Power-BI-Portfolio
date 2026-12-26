@@ -1,0 +1,32 @@
+relationship d37c3dd5-0ef7-56b2-b8cb-e4b44297d00a
+	fromColumn: Prices.Date
+	toColumn: Date.Date
+
+relationship 9bf7f2c2-d035-5523-8e21-cd932c83c0ee
+	fromColumn: Prices.'Half Hour'
+	toColumn: Time.'Half Hour'
+
+relationship 96134b82-9cc8-5b7a-9a12-b533442ccac9
+	fromColumn: Generation.Date
+	toColumn: Date.Date
+
+relationship 94bb84a9-8429-5fff-b8b1-900206f3ac26
+	fromColumn: Generation.'Half Hour'
+	toColumn: Time.'Half Hour'
+
+relationship 276bebe1-2546-58ac-aafb-003f94435d0a
+	fromColumn: 'Half Hours'.Date
+	toColumn: Date.Date
+
+relationship 235268cd-76db-5720-b023-512982daecb8
+	fromColumn: 'Half Hours'.'Half Hour'
+	toColumn: Time.'Half Hour'
+
+relationship 05bd6886-de69-5027-99dd-5e647532ac2e
+	fromColumn: Prices.Node
+	toColumn: Nodes.Node
+
+relationship c0686731-8e79-5807-9ebe-6ca028764074
+	fromColumn: Generation.'Plant Key'
+	toColumn: Plants.'Plant Key'
+

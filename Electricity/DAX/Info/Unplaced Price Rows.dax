@@ -1,0 +1,1 @@
+CALCULATE ( COUNTROWS ( Prices ), REMOVEFILTERS (), ISBLANK ( Nodes[Node] ) ) + 0

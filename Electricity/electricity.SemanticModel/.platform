@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "electricity"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "43a9c3ef-588c-5291-943f-0b19daf347dd"
+  }
+}

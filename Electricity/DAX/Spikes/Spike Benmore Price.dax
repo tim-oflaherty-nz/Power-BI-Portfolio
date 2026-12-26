@@ -1,0 +1,1 @@
+VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[Benmore Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )

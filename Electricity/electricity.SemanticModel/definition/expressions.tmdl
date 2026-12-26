@@ -1,0 +1,38 @@
+/// The Electricity folder, ending with a backslash. Every data file is read from beneath it.
+expression DataRoot = "C:\Users\Tim\source\repos\Power-BI-Portfolio\Electricity\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ae16bd9e-9c03-5a43-bda6-97aef2db75ef
+
+	annotation PBI_ResultType = Text
+
+/// Every CSV beneath DataRoot, with its subfolder. All tables read through this one source.
+expression AllFiles =
+		let
+		    Source = Folder.Files(DataRoot),
+		    Csv = Table.SelectRows(Source, each Text.Lower([Extension]) = ".csv"),
+		    Result = Table.AddColumn(Csv, "Sub", each Text.Lower(Text.Middle([Folder Path], Text.Length(DataRoot))), type text)
+		in
+		    Result
+	lineageTag: 3b92809c-38d7-5fe6-b9eb-24ed6e7e59bc
+
+/// Clock half-hour (1 to 48) for a trading period. Differs only on the two daylight saving days each year, which have 46 or 50 periods.
+expression fnHalfHour =
+		(d as date, tp as number) as number =>
+		let
+		    m = Date.Month(d)
+		in
+		    if m = 9 and tp > 4 and Date.Day(d) > 23 and Date.DayOfWeek(d, Day.Sunday) = 0 then tp + 2
+		    else if m = 4 and tp > 6 and Date.Day(d) < 8 and Date.DayOfWeek(d, Day.Sunday) = 0 then tp - 2
+		    else tp
+	lineageTag: 8cda4582-dffa-563c-9fe9-9fa5c239df21
+
+/// Reads one lookup file from the Reference folder
+expression fnReference =
+		(name as text) as table =>
+		let
+		    File = Table.SelectRows(AllFiles, each [Sub] = "reference\" and [Name] = name){0}[Content],
+		    Csv = Csv.Document(File, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true])
+		in
+		    Promoted
+	lineageTag: a4dc3847-82cd-5cc5-b287-623864771010
+

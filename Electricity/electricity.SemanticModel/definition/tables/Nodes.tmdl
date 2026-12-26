@@ -1,0 +1,72 @@
+/// Price nodes with region, island and map position
+table Nodes
+	lineageTag: 90831075-203e-5ad4-8adb-f8e2db985d09
+
+	/// Grid point code used by the Electricity Authority
+	column Node
+		dataType: string
+		lineageTag: f7bbc57b-9dbf-5469-ae44-2a28682d1de5
+		summarizeBy: none
+		sourceColumn: Node
+
+	column Site
+		dataType: string
+		lineageTag: 29aeedd1-4179-59ec-ae4b-dc00a1ec157f
+		summarizeBy: none
+		sourceColumn: Site
+
+	column 'Node Name'
+		dataType: string
+		lineageTag: e0a4a817-2375-52df-9a11-f73fc62eeb9f
+		summarizeBy: none
+		sourceColumn: Node Name
+
+	column Region
+		dataType: string
+		lineageTag: 4e05f65c-a882-5d8d-8f02-41d7d1e4e2e7
+		summarizeBy: none
+		sourceColumn: Region
+		sortByColumn: 'Region Order'
+
+	column 'Region Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 650ec4b8-101e-575c-aeb0-0e71acbfd1ca
+		summarizeBy: none
+		sourceColumn: Region Order
+
+	column Island
+		dataType: string
+		lineageTag: 1b52af8e-06c2-57f2-87ce-4b137057b1a1
+		summarizeBy: none
+		sourceColumn: Island
+
+	column Easting
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b0c0e40c-ab35-588d-ba84-8ada405930c9
+		summarizeBy: none
+		sourceColumn: Easting
+
+	column Northing
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a9ffc04d-b013-583f-9241-4d09e73a428b
+		summarizeBy: none
+		sourceColumn: Northing
+
+	partition Nodes = m
+		mode: import
+		source =
+				let
+				    Source = fnReference("Nodes.csv"),
+				    Blanks = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"Easting", "Northing"}),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"Region Order", Int64.Type}, {"Easting", Int64.Type}, {"Northing", Int64.Type}}, "en-NZ")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

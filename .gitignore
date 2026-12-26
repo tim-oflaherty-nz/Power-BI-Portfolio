@@ -1,0 +1,10 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+~$*
+__pycache__/
+# World Bank WITS tables: no licence to republish. Trade/Get-Concordance.ps1 downloads them.
+BEC_Concordance.csv
+# Full Stats NZ files are too large for GitHub. Only the four-market SampleData is published.
+Trade/Imports/*.csv
+Trade/Exports/*.csv
+Trade/Reference/

@@ -1,0 +1,5 @@
+VAR Missing = [Price Days Missing]
+RETURN
+    "Prices to " & FORMAT ( [Latest Price Date], "d mmmm yyyy" )
+        & IF ( Missing > 0, " (" & FORMAT ( Missing, "#,0" ) & " days missing)" )
+        & ". Generation to " & FORMAT ( [Latest Generation Date], "d mmmm yyyy" ) & ". Prices in NZD per MWh."

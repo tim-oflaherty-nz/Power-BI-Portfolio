@@ -1,0 +1,13 @@
+VAR T = [Threshold]
+VAR S =
+    SELECTCOLUMNS (
+        FILTER ( 'Half Hours', 'Half Hours'[National Price] >= T ),
+        "D", 'Half Hours'[Date],
+        "P", 'Half Hours'[Trading Period]
+    )
+VAR InSpike = TREATAS ( S, Generation[Date], Generation[Trading Period] )
+RETURN
+    DIVIDE (
+        CALCULATE ( [Generation GWh], InSpike ),
+        CALCULATE ( [Generation GWh], InSpike, REMOVEFILTERS ( Plants ) )
+    )

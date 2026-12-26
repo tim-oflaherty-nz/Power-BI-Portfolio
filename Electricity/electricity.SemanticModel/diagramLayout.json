@@ -1,0 +1,139 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1155.5993746793376,
+            "y": 402.80388273850042
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "f895177f-e816-5635-bf92-fe7462127b1d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 600.999650390947,
+            "y": 755.60776547700107
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "8e5f613a-713c-518c-a9cc-01c2854feaff",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 891.836317251734,
+            "y": 497.511011628221
+          },
+          "nodeIndex": "Generation",
+          "nodeLineageTag": "56154b85-6da9-523b-ab3e-80a50cffc95d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 340.10534827575236,
+            "y": -50
+          },
+          "nodeIndex": "Half Hours",
+          "nodeLineageTag": "c12fb83d-cf4f-592d-b3ef-5dda36e50155",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 212.64514571865334
+          },
+          "nodeIndex": "Nodes",
+          "nodeLineageTag": "90831075-203e-5ad4-8adb-f8e2db985d09",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 921.59937467933764,
+            "y": 218.80232275886624
+          },
+          "nodeIndex": "Plants",
+          "nodeLineageTag": "1d2dafca-7434-55e9-91a8-a650e11bf368",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 314.16569717459441,
+            "y": 603.92873340261781
+          },
+          "nodeIndex": "Prices",
+          "nodeLineageTag": "d15d62fa-8815-59f0-9f39-5ed6026d5c8d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1439.5993746793376,
+            "y": 488.80388273850042
+          },
+          "nodeIndex": "Spike Threshold",
+          "nodeLineageTag": "6352756f-236d-5e14-97f2-ebee0f71fb5a",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 605.01175250565234,
+            "y": 278.97161972618414
+          },
+          "nodeIndex": "Time",
+          "nodeLineageTag": "097038c8-a766-5771-bd40-947040a28226",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

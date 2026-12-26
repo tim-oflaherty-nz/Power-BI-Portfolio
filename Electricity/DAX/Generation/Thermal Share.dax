@@ -1,0 +1,1 @@
+IF ( NOT ISBLANK ( [Renewable Share] ), 1 - [Renewable Share] )

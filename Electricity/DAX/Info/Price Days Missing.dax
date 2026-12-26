@@ -1,0 +1,6 @@
+CALCULATE (
+    VAR First = MIN ( Prices[Date] )
+    VAR Last = MAX ( Prices[Date] )
+    RETURN DATEDIFF ( First, Last, DAY ) + 1 - DISTINCTCOUNT ( Prices[Date] ),
+    REMOVEFILTERS ()
+)

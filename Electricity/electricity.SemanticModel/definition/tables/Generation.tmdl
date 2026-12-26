@@ -1,0 +1,71 @@
+/// Generation for each plant and half-hour, MWh. The source has one column per half-hour, unpivoted here.
+table Generation
+	lineageTag: 56154b85-6da9-523b-ab3e-80a50cffc95d
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		lineageTag: 1ac85699-9af3-577f-b954-f1ba8c7c3df4
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Trading Period'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31ab178a-3c82-5913-93eb-d528bfe15be6
+		summarizeBy: none
+		sourceColumn: Trading Period
+
+	column 'Half Hour'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 43e9df82-7d40-54eb-bedb-181e651a2a64
+		summarizeBy: none
+		sourceColumn: Half Hour
+
+	column 'Plant Key'
+		dataType: string
+		isHidden
+		lineageTag: a597bbaf-b64a-51f6-9883-2b7972f6d2b9
+		summarizeBy: none
+		sourceColumn: Plant Key
+
+	column MWh
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: 36732577-f667-5286-bce6-72c2daf8d1e5
+		summarizeBy: sum
+		sourceColumn: MWh
+
+	partition Generation = m
+		mode: import
+		source =
+				let
+				    Files = Table.SelectRows(AllFiles, each [Sub] = "data\generation\" and Text.EndsWith([Name], "_Generation_MD.csv")),
+				    Read = (content as binary) as table =>
+				        let
+				            Csv = Csv.Document(content, [Delimiter = ",", Columns = 57, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				            Promoted = Table.PromoteHeaders(Csv, [PromoteAllScalars = true]),
+				            Keyed = Table.CombineColumns(Promoted, {"POC_Code", "Nwk_Code", "Gen_Code"}, Combiner.CombineTextByDelimiter("|", QuoteStyle.None), "Plant Key"),
+				            Slim = Table.RemoveColumns(Keyed, {"Site_Code", "Fuel_Code", "Tech_Code"}),
+				            Long = Table.UnpivotOtherColumns(Slim, {"Plant Key", "Trading_Date"}, "TP", "kWh"),
+				            // Periods 49 and 50 are empty except on the day clocks go back.
+				            Filled = Table.SelectRows(Long, each [kWh] <> null and [kWh] <> "")
+				        in
+				            Filled,
+				    Combined = Table.Combine(Table.AddColumn(Files, "Data", each Read([Content]))[Data]),
+				    Shaped = Table.TransformColumns(Combined, {{"TP", each Number.FromText(Text.Middle(_, 2)), Int64.Type}, {"kWh", each Number.FromText(_, "en-NZ") / 1000, type number}}),
+				    Typed = Table.TransformColumnTypes(Shaped, {{"Trading_Date", type date}}, "en-NZ"),
+				    Named = Table.RenameColumns(Typed, {{"Trading_Date", "Date"}, {"TP", "Trading Period"}, {"kWh", "MWh"}}),
+				    Clock = Table.AddColumn(Named, "Half Hour", each fnHalfHour([Date], [Trading Period]), Int64.Type)
+				in
+				    Clock
+
+	annotation PBI_ResultType = Table
+

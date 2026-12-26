@@ -1,0 +1,1 @@
+DIVIDE ( [Average Price] - [National Average, Same Dates], [National Average, Same Dates] )

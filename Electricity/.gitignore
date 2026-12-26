@@ -1,0 +1,2 @@
+# Raw Electricity Authority files stay local. Get-ElectricityData.ps1 downloads them again.
+Data/

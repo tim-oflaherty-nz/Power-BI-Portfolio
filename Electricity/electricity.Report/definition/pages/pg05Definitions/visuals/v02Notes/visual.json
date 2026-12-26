@@ -1,0 +1,223 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "v02Notes",
+  "position": {
+    "x": 960,
+    "y": 90,
+    "z": 4000,
+    "height": 970,
+    "width": 930,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Notes and caveats",
+                    "textStyle": {
+                      "fontSize": "18pt",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Change in pricing method - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Until 31 October 2022, final prices were worked out after the event. From 1 November 2022 they come from real-time dispatch prices. Treat comparisons across that date with care, spikes most of all. The Pricing method slicer keeps the two apart.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Generation is not the whole country - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The source maps metered injections to known plants. Some smaller generation inside local networks isn't in it, and rooftop solar isn't either. The Electricity Authority calls the figures estimates and plans to replace the series.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Coal - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The source codes Huntly units 1 to 4 as coal. Those units can also burn gas, so some of what is shown as coal may be gas.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Fuel codes - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Most plants added since August 2024 use new codes (HYD, GEO, WIN, SOL). They are merged with the older names here.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Batteries - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Shown on their own. A battery returns energy generated earlier, so counting it as generation would count it twice.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Generation ends earlier than prices - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Generation is published monthly, prices daily. The latest month can have prices and no generation.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Missing days - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The note at the top of each page counts any days without prices.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Regions - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The five zones in the Authority's network supply points table. It leaves out 18 nodes. I placed 16 from another node at the same site, and Benmore and Marsden by hand.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Map - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Drawn from grid coordinates, with no background map. Eight newer sites have no coordinates in the source and don't appear.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "What this can't show - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Hydro lake levels, demand and plant outages all move prices and none of them is in this data. The report shows what happened alongside high prices. It doesn't prove the cause.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Source - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "This work is based on data from www.emi.ea.govt.nz provided by the Electricity Authority (New Zealand), licensed for reuse under the Creative Commons Attribution 4.0 International licence (creativecommons.org/licenses/by/4.0). I left the prices unchanged, converted generation from kWh to MWh, merged the fuel codes and placed 18 nodes in regions. The Electricity Authority has not endorsed this work.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

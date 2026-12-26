@@ -1,0 +1,2 @@
+VAR D = [Difference from National %]
+RETURN SWITCH ( TRUE (), D > 0.05, "#8C3B4A", D < -0.05, "#25455F", "#D9C08A" )

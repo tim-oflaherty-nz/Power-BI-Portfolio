@@ -1,0 +1,2 @@
+VAR Periods = CALCULATE ( COUNTROWS ( SUMMARIZE ( Generation, Generation[Date], Generation[Trading Period] ) ), REMOVEFILTERS ( Plants ) )
+RETURN DIVIDE ( [Generation GWh] * 1000, Periods * 0.5 )

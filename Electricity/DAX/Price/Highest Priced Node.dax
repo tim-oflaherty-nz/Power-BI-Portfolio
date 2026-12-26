@@ -1,0 +1,3 @@
+VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+VAR Established = FILTER ( VALUES ( Nodes[Node Name] ), [Price Days] >= 0.9 * AllDays )
+RETURN CONCATENATEX ( TOPN ( 1, Established, [Difference from National %], DESC ), Nodes[Node Name], ", " )

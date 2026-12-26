@@ -1,0 +1,1 @@
+DIVIDE ( CALCULATE ( [Generation GWh], REMOVEFILTERS ( Plants ), Plants[Fuel Group] = "Renewable" ), CALCULATE ( [Generation GWh], REMOVEFILTERS ( Plants ) ) )
