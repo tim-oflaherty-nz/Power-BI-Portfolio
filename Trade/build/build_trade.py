@@ -1445,7 +1445,8 @@ def build_report(rp_dir, sm_rel, display, scope):
     shutil.copytree(os.path.join(src, "StaticResources"), os.path.join(rp_dir, "StaticResources"), dirs_exist_ok=True)
     jwrite(os.path.join(D, "pages", "pages.json"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
-        "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
+        # Definitions and notes comes first in the tabs, but the report opens on Overview.
+        "pageOrder": [p.id for p in sorted(pages, key=lambda p: p.id != "pg11Definitions")], "activePageName": "pg01Overview"})
     for p in pages:
         jwrite(os.path.join(D, "pages", p.id, "page.json"), {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
