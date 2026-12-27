@@ -46,6 +46,8 @@ Run the download script again. It fetches only new or changed files. Then run `p
 - **Daylight saving:** trading periods are converted to clock time, so the 46 and 50 period days line up with the rest.
 - **Half Hours table:** one row per half-hour with the national average and reference prices, so that spike measures don't scan 30 million rows.
 
+I chose the topic, scope and questions. An AI assistant wrote the scripts and did much of the build and analysis, working to my direction.
+
 ## Attribution
 
 This work is based on data from [www.emi.ea.govt.nz](https://www.emi.ea.govt.nz) provided by the Electricity Authority (New Zealand), licensed for reuse under the [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) licence.
