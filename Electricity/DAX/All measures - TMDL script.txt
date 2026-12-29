@@ -1,0 +1,258 @@
+createOrReplace
+
+	ref table _Measures
+
+		measure 'Latest Price Date' = CALCULATE ( MAX ( Prices[Date] ), REMOVEFILTERS () )
+			formatString: d mmm yyyy
+			displayFolder: Info
+
+		measure 'Latest Generation Date' = CALCULATE ( MAX ( Generation[Date] ), REMOVEFILTERS () )
+			formatString: d mmm yyyy
+			displayFolder: Info
+
+		/// Rows in the Prices table: one per node and half-hour
+		measure 'Price Rows' = COUNTROWS ( Prices )
+			formatString: #,0
+			displayFolder: Info
+
+		/// Days with at least one price
+		measure 'Price Days' = DISTINCTCOUNT ( Prices[Date] )
+			formatString: #,0
+			displayFolder: Info
+
+		/// Days between the first and last price date that have no price data
+		measure 'Price Days Missing' =
+				CALCULATE (
+				    VAR First = MIN ( Prices[Date] )
+				    VAR Last = MAX ( Prices[Date] )
+				    RETURN DATEDIFF ( First, Last, DAY ) + 1 - DISTINCTCOUNT ( Prices[Date] ),
+				    REMOVEFILTERS ()
+				)
+			formatString: #,0
+			displayFolder: Info
+
+		/// Rows whose node is not in Nodes.csv. Should be 0. If not, run build_reference.py
+		measure 'Unplaced Price Rows' = CALCULATE ( COUNTROWS ( Prices ), REMOVEFILTERS (), ISBLANK ( Nodes[Node] ) ) + 0
+			formatString: #,0
+			displayFolder: Info
+
+		measure 'Data Note' =
+				VAR Missing = [Price Days Missing]
+				RETURN
+				    "Prices to " & FORMAT ( [Latest Price Date], "d mmmm yyyy" )
+				        & IF ( Missing > 0, " (" & FORMAT ( Missing, "#,0" ) & " days missing)" )
+				        & ". Generation to " & FORMAT ( [Latest Generation Date], "d mmmm yyyy" ) & ". Prices in NZD per MWh."
+			displayFolder: Info
+
+		/// Simple average over nodes and half-hours, NZD per MWh. Not weighted by demand.
+		measure 'Average Price' = AVERAGE ( Prices[Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		/// Same dates one year earlier. A part year is compared with the same part of the year before.
+		measure 'Average Price Previous Year' =
+				IF (
+				    HASONEVALUE ( 'Date'[Year] ),
+				    VAR LastDay = [Latest Price Date]
+				    RETURN
+				        CALCULATE (
+				            [Average Price],
+				            SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( 'Date'[Date] ), KEEPFILTERS ( 'Date'[Date] <= LastDay ) ) )
+				        )
+				)
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		/// Change on the same dates one year earlier. Needs a single year.
+		measure 'Average Price Change %' = DIVIDE ( [Average Price] - [Average Price Previous Year], [Average Price Previous Year] )
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: Price
+
+		/// Highest price at any one node in any one half-hour
+		measure 'Highest Node Price' = MAX ( Prices[Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		measure 'Lowest Node Price' = MIN ( Prices[Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		/// All-node average over the dates the selected nodes have prices, so nodes that opened or closed part-way are compared fairly
+		measure 'National Average, Same Dates' = CALCULATE ( [Average Price], REMOVEFILTERS ( Nodes ), VALUES ( Prices[Date] ) )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		measure 'Difference from National %' = DIVIDE ( [Average Price] - [National Average, Same Dates], [National Average, Same Dates] )
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: Price
+
+		/// Node furthest above the national average, among nodes priced on at least 90% of the days selected
+		measure 'Highest Priced Node' =
+				VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+				VAR Established = FILTER ( VALUES ( Nodes[Node Name] ), [Price Days] >= 0.9 * AllDays )
+				RETURN CONCATENATEX ( TOPN ( 1, Established, [Difference from National %], DESC ), Nodes[Node Name], ", " )
+			displayFolder: Price
+
+		/// Node furthest below the national average, among nodes priced on at least 90% of the days selected
+		measure 'Lowest Priced Node' =
+				VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+				VAR Established = FILTER ( VALUES ( Nodes[Node Name] ), [Price Days] >= 0.9 * AllDays )
+				RETURN CONCATENATEX ( TOPN ( 1, Established, [Difference from National %], ASC ), Nodes[Node Name], ", " )
+			displayFolder: Price
+
+		/// Map position (NZTM)
+		measure 'Node Easting' = IF ( NOT ISBLANK ( [Average Price] ), AVERAGE ( Nodes[Easting] ) )
+			formatString: 0
+			displayFolder: Price
+
+		/// Map position (NZTM)
+		measure 'Node Northing' = IF ( NOT ISBLANK ( [Average Price] ), AVERAGE ( Nodes[Northing] ) )
+			formatString: 0
+			displayFolder: Price
+
+		/// Burgundy: more than 5% above the national average. Navy: more than 5% below. Light gold: within 5%.
+		measure 'Node Colour' =
+				VAR D = [Difference from National %]
+				RETURN SWITCH ( TRUE (), D > 0.05, "#8C3B4A", D < -0.05, "#25455F", "#D9C08A" )
+			displayFolder: Price
+
+		/// Average of the half-hourly all-node average price
+		measure 'National Price' = AVERAGE ( 'Half Hours'[National Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		measure 'Median Half-hour Price' = MEDIAN ( 'Half Hours'[National Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		/// One half-hour in 20 was above this price
+		measure '95th Percentile Price' = PERCENTILE.INC ( 'Half Hours'[National Price], 0.95 )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		/// Average price at the Otahuhu 220 kV reference node
+		measure 'Otahuhu Price' = AVERAGE ( 'Half Hours'[Otahuhu Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		/// Average price at the Haywards 220 kV reference node
+		measure 'Haywards Price' = AVERAGE ( 'Half Hours'[Haywards Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		/// Average price at the Benmore 220 kV reference node
+		measure 'Benmore Price' = AVERAGE ( 'Half Hours'[Benmore Price] )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		/// Auckland reference price less the Waitaki reference price. Positive means the upper North Island paid more.
+		measure 'Otahuhu-Benmore Gap' = [Otahuhu Price] - [Benmore Price]
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Half-hour price
+
+		measure Half-hours = COUNTROWS ( 'Half Hours' )
+			formatString: #,0
+			displayFolder: Half-hour price
+
+		/// Chosen in the slicer. Defaults to $300 per MWh.
+		measure Threshold = SELECTEDVALUE ( 'Spike Threshold'[Threshold], 300 )
+			formatString: \$#,0
+			displayFolder: Spikes
+
+		/// Half-hours when the all-node average price was at or above the threshold
+		measure 'Spike Half-hours' = VAR T = [Threshold] RETURN CALCULATE ( COUNTROWS ( 'Half Hours' ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: #,0
+			displayFolder: Spikes
+
+		measure 'Spike Share of Time' = DIVIDE ( [Spike Half-hours] + 0, [Half-hours] )
+			formatString: 0.0%
+			displayFolder: Spikes
+
+		/// Days with at least one spike half-hour
+		measure 'Spike Days' = VAR T = [Threshold] RETURN CALCULATE ( DISTINCTCOUNT ( 'Half Hours'[Date] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: #,0
+			displayFolder: Spikes
+
+		/// Share of the total bill that falls in spike half-hours, for a user drawing the same power all the time
+		measure 'Spike Share of Cost' =
+				VAR T = [Threshold]
+				RETURN DIVIDE ( CALCULATE ( SUM ( 'Half Hours'[National Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) ) + 0, SUM ( 'Half Hours'[National Price] ) )
+			formatString: 0.0%
+			displayFolder: Spikes
+
+		/// Highest value in spike half-hours only; blank otherwise
+		measure 'Spike National Price' = VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[National Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Spikes
+
+		/// Highest value in spike half-hours only; blank otherwise
+		measure 'Spike Otahuhu Price' = VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[Otahuhu Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Spikes
+
+		/// Highest value in spike half-hours only; blank otherwise
+		measure 'Spike Benmore Price' = VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[Benmore Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Spikes
+
+		/// Highest value in spike half-hours only; blank otherwise
+		measure 'Spike Highest Node Price' = VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[Highest Node Price] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Spikes
+
+		/// Metered generation, batteries left out
+		measure 'Generation GWh' = DIVIDE ( CALCULATE ( SUM ( Generation[MWh] ), KEEPFILTERS ( Plants[Fuel Group] <> "Battery" ) ), 1000 )
+			formatString: #,0
+			displayFolder: Generation
+
+		/// Energy batteries put into the grid. It was generated earlier, so it is not added to generation.
+		measure 'Battery Discharge GWh' = DIVIDE ( CALCULATE ( SUM ( Generation[MWh] ), KEEPFILTERS ( Plants[Fuel Group] = "Battery" ) ), 1000 )
+			formatString: #,0.0
+			displayFolder: Generation
+
+		/// Share of all generation in the period
+		measure 'Generation Share' = DIVIDE ( [Generation GWh], CALCULATE ( [Generation GWh], REMOVEFILTERS ( Plants ) ) )
+			formatString: 0.0%
+			displayFolder: Generation
+
+		/// Hydro, geothermal, wind, solar and wood as a share of generation
+		measure 'Renewable Share' = DIVIDE ( CALCULATE ( [Generation GWh], REMOVEFILTERS ( Plants ), Plants[Fuel Group] = "Renewable" ), CALCULATE ( [Generation GWh], REMOVEFILTERS ( Plants ) ) )
+			formatString: 0.0%
+			displayFolder: Generation
+
+		/// Gas, coal and diesel as a share of generation
+		measure 'Thermal Share' = IF ( NOT ISBLANK ( [Renewable Share] ), 1 - [Renewable Share] )
+			formatString: 0.0%
+			displayFolder: Generation
+
+		/// Average power output over the half-hours in context
+		measure 'Average Output MW' =
+				VAR Periods = CALCULATE ( COUNTROWS ( SUMMARIZE ( Generation, Generation[Date], Generation[Trading Period] ) ), REMOVEFILTERS ( Plants ) )
+				RETURN DIVIDE ( [Generation GWh] * 1000, Periods * 0.5 )
+			formatString: #,0
+			displayFolder: Generation
+
+		/// Share of generation by fuel, counting spike half-hours only
+		measure 'Generation Share in Spikes' =
+				VAR T = [Threshold]
+				VAR S =
+				    SELECTCOLUMNS (
+				        FILTER ( 'Half Hours', 'Half Hours'[National Price] >= T ),
+				        "D", 'Half Hours'[Date],
+				        "P", 'Half Hours'[Trading Period]
+				    )
+				VAR InSpike = TREATAS ( S, Generation[Date], Generation[Trading Period] )
+				RETURN
+				    DIVIDE (
+				        CALCULATE ( [Generation GWh], InSpike ),
+				        CALCULATE ( [Generation GWh], InSpike, REMOVEFILTERS ( Plants ) )
+				    )
+			formatString: 0.0%
+			displayFolder: Spikes
+
+		/// Change for the latest year in the selection, on the same dates one year earlier
+		measure 'Latest Year Change %' =
+				VAR Y = YEAR ( MAX ( Prices[Date] ) )
+				RETURN CALCULATE ( [Average Price Change %], 'Date'[Year] = Y )
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: Price
