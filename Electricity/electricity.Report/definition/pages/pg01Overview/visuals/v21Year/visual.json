@@ -7,7 +7,7 @@
     "z": 11000,
     "height": 340,
     "width": 607,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -128,8 +128,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Price by Year"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Average price by year ($ per MWh)'"
+                  "Value": "'Column chart. Average price for each year, in dollars per MWh. The latest year may be a part year.'"
                 }
               }
             }

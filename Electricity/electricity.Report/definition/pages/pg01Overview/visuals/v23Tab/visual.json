@@ -7,7 +7,7 @@
     "z": 13000,
     "height": 350,
     "width": 1077,
-    "tabOrder": 13000
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "tableEx",
@@ -111,7 +111,8 @@
                 }
               },
               "queryRef": "_Measures.Spike Half-hours",
-              "nativeQueryRef": "Spike Half-hours"
+              "nativeQueryRef": "Spike Half-hours",
+              "displayName": "High-price half-hours"
             },
             {
               "field": {
@@ -175,8 +176,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Year Table"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Year by year'"
+                  "Value": "'Table. One row for each year: average price and its change, median, 95th percentile and highest prices, number of high-price half-hours and renewable share.'"
                 }
               }
             }

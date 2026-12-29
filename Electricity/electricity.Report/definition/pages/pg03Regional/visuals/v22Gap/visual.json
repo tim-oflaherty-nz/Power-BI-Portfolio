@@ -116,7 +116,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Otahuhu less Benmore by month ($ per MWh)'"
+                  "Value": "'Otahuhu less Benmore by month ($ per MWh, not affected by region)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart. Otahuhu price less Benmore price for each month. Above zero, Auckland paid more. The Island and Region slicers don''t change it.'"
                 }
               }
             }

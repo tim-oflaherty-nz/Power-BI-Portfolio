@@ -94,6 +94,12 @@ M("Latest Year Change %", """
     VAR Y = YEAR ( MAX ( Prices[Date] ) )
     RETURN CALCULATE ( [Average Price Change %], 'Date'[Year] = Y )""", CHG, "Price",
   "Change for the latest year in the selection, on the same dates one year earlier")
+M("Latest Year Price", """
+    VAR Y = YEAR ( MAX ( Prices[Date] ) )
+    RETURN CALCULATE ( [Average Price], 'Date'[Year] = Y )""", MONEY, "Price", "Average price in the latest year of the selection")
+M("Priced Most Days", """
+    VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+    RETURN IF ( [Price Days] >= 0.9 * AllDays, 1 )""", INT, "Price", "1 when a node has prices on at least 90% of the days selected. Filters the node table.")
 M("Difference from National %", "DIVIDE ( [Average Price] - [National Average, Same Dates], [National Average, Same Dates] )", CHG, "Price")
 for lab, order, word in (("Highest", "DESC", "above"), ("Lowest", "ASC", "below")):
     M("%s Priced Node" % lab, """
@@ -133,6 +139,21 @@ for nm, c in (("National", "National Price"), ("Otahuhu", "Otahuhu Price"), ("Be
     M("Spike %s Price" % nm, "VAR T = [Threshold] RETURN CALCULATE ( MAX ( 'Half Hours'[%s] ), %s )" % (c, SPK), MONEY, "Spikes",
       "Highest value in spike half-hours only; blank otherwise")
 
+RUNS = """
+    VAR T = [Threshold]
+    VAR HighDays = CALCULATETABLE ( VALUES ( 'Half Hours'[Date] ), %s )
+    VAR Keyed =
+        ADDCOLUMNS (
+            HighDays,
+            "@Run", INT ( 'Half Hours'[Date] ) - RANKX ( HighDays, 'Half Hours'[Date], , ASC ),
+            "@N", [Spike Half-hours]
+        )
+    VAR Runs = GROUPBY ( Keyed, [@Run], "@Days", COUNTX ( CURRENTGROUP (), 1 ), "@Half", SUMX ( CURRENTGROUP (), [@N] ) )
+""" % SPK
+M("High Price Share in Long Runs", RUNS + "    RETURN DIVIDE ( SUMX ( FILTER ( Runs, [@Days] >= 7 ), [@Half] ) + 0, SUMX ( Runs, [@Half] ) )", PCT, "Spikes",
+  "Share of high-price half-hours that fall in runs of seven days or more. A run is consecutive days that each have at least one.")
+M("Longest High Price Run", RUNS + "    RETURN MAXX ( Runs, [@Days] ) + 0", INT, "Spikes", "Days in the longest run of consecutive days with a high price")
+
 # ---- generation ----
 M("Generation GWh", 'DIVIDE ( CALCULATE ( SUM ( Generation[MWh] ), KEEPFILTERS ( Plants[Fuel Group] <> "Battery" ) ), 1000 )', GWH, "Generation",
   "Metered generation, batteries left out")
@@ -159,6 +180,64 @@ M("Generation Share in Spikes", """
             CALCULATE ( [Generation GWh], InSpike ),
             CALCULATE ( [Generation GWh], InSpike, REMOVEFILTERS ( Plants ) )
         )""", PCT, "Spikes", "Share of generation by fuel, counting spike half-hours only")
+
+# ---- words that change with the selection ----
+M("Headline", """
+    VAR Y = YEAR ( MAX ( Prices[Date] ) )
+    VAR PriceEnd = [Latest Price Date]
+    VAR GenEnd = [Latest Generation Date]
+    VAR Chosen = ISFILTERED ( 'Date'[Month] ) || ISFILTERED ( 'Date'[Pricing Method] )
+    VAR PartPrice = NOT Chosen && Y = YEAR ( PriceEnd ) && PriceEnd < DATE ( Y, 12, 31 )
+    VAR PartGen = NOT Chosen && Y = YEAR ( GenEnd ) && GenEnd < DATE ( Y, 12, 31 )
+    VAR P = [Latest Year Price]
+    VAR C = [Latest Year Change %]
+    VAR Ren = CALCULATE ( [Renewable Share], 'Date'[Year] = Y )
+    VAR RenBefore =
+        CALCULATE (
+            CALCULATE (
+                [Renewable Share],
+                SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( 'Date'[Date] ), KEEPFILTERS ( 'Date'[Date] <= GenEnd ) ) )
+            ),
+            'Date'[Year] = Y
+        )
+    VAR PriceText =
+        IF ( Chosen, "The dates chosen in " ) & Y
+            & IF ( PartPrice, " to " & FORMAT ( PriceEnd, "d mmmm" ) )
+            & " averaged " & FORMAT ( P, "\\$#,0" ) & " per MWh"
+            & IF ( ISBLANK ( C ), ". There is no earlier year to compare.",
+                ", " & IF ( C < 0, "down ", "up " ) & FORMAT ( ABS ( C ), "0%" ) & " on the same dates in " & ( Y - 1 ) & "." )
+    VAR GenText =
+        IF ( NOT ISBLANK ( Ren ),
+            " Renewables supplied " & FORMAT ( Ren, "0%" ) & " of generation"
+                & IF ( PartGen, " to " & FORMAT ( GenEnd, "d mmmm" ) )
+                & IF ( NOT ISBLANK ( RenBefore ), ", against " & FORMAT ( RenBefore, "0%" ) & " a year earlier" )
+                & "." )
+    RETURN IF ( NOT ISBLANK ( P ), PriceText & GenText )""", None, "Titles", "The main finding for the latest year in the selection")
+M("Title Latest Price", """YEAR ( MAX ( Prices[Date] ) ) & " average price, all nodes ($ per MWh)\"""", None, "Titles")
+M("Title Latest Change", """
+    VAR Y = YEAR ( MAX ( Prices[Date] ) )
+    RETURN Y & " against the same dates in " & ( Y - 1 )""", None, "Titles")
+for nm, lead, last, tbl in (("Price by Year", "Average price by year ($ per MWh", "[Latest Price Date]", "Prices"),
+                            ("Generation by Year", "Generation by fuel and year (GWh", "[Latest Generation Date]", "Generation")):
+    M("Title " + nm, """
+        VAR LastDay = %s
+        VAR Shown = MAX ( %s[Date] )
+        RETURN
+            "%s"
+                & IF ( Shown = LastDay && LastDay < DATE ( YEAR ( LastDay ), 12, 31 ), ", " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+                & ")\"""" % (last, tbl, lead), None, "Titles", "Says when the latest year is a part year")
+M("Title Generation by Quarter", """
+    VAR LastDay = [Latest Generation Date]
+    VAR QuarterEnd = EOMONTH ( DATE ( YEAR ( LastDay ), QUARTER ( LastDay ) * 3, 1 ), 0 )
+    RETURN
+        "Generation by fuel and quarter (GWh"
+            & IF ( MAX ( Generation[Date] ) = LastDay && LastDay < QuarterEnd, ", Q" & QUARTER ( LastDay ) & " " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+            & ")"
+    """, None, "Titles", "Says when the latest quarter is a part quarter")
+M("Title High Price Share", """"Share of time at " & FORMAT ( [Threshold], "\\$#,0" ) & " or more, all years chosen\"""", None, "Titles")
+M("Title Year Table", """"Year by year (high price: " & FORMAT ( [Threshold], "\\$#,0" ) & " or more per MWh)\"""", None, "Titles")
+M("Title Long Runs", """"In runs of 7+ days (longest " & [Longest High Price Run] & ")\"""", None, "Titles")
+
 
 # =====================================================================
 # SEMANTIC MODEL
@@ -468,6 +547,18 @@ FUELS = {"Hydro": NAVY, "Geothermal": WINE, "Wind": TEAL, "Solar": LGOLD, "Wood"
 PW, PH = 1920, 1080
 
 
+# Names readers see on charts and tables, where the field's own name isn't plain enough
+SHOWN_AS = {
+    "Spike Threshold.Label": "Threshold",
+    "m:Spike Half-hours": "High-price half-hours",
+    "m:Generation Share in Spikes": "High-price half-hours",
+    "m:Spike National Price": "National price",
+    "m:Spike Otahuhu Price": "Otahuhu price",
+    "m:Spike Benmore Price": "Benmore price",
+    "m:Spike Highest Node Price": "Highest node price",
+}
+
+
 def lit(v):
     return {"expr": {"Literal": {"Value": v}}}
 
@@ -499,6 +590,8 @@ def proj(spec, active=None):
         p = {"field": f_col(e, n), "queryRef": "%s.%s" % (e, n), "nativeQueryRef": n}
     if active is not None:
         p["active"] = active
+    if spec in SHOWN_AS:
+        p["displayName"] = SHOWN_AS[spec]
     return p
 
 
@@ -523,6 +616,8 @@ class Page:
 
 
 def title_obj(text):
+    if text.startswith("m:"):  # a measure supplies the title
+        return {"subTitle": [{"properties": {"show": lit("false")}}], "title": [{"properties": {"show": lit("true"), "text": {"expr": f_meas(text[2:])}}}]}
     return {"subTitle": [{"properties": {"show": lit("false")}}], "title": [{"properties": {"show": lit("true"), "text": lit("'%s'" % text.replace("'", "''"))}}]}
 
 
@@ -664,13 +759,13 @@ def layout(pg, rows):
 
 
 SLICERS = {
-    "Threshold": ("Spike threshold ($ per MWh)", "Spike Threshold.Label", True, None),
+    "Threshold": ("High-price level ($ per MWh)", "Spike Threshold.Label", True, None),
     "Year": ("Year", "Date.Year", False, "Year"),
     "Month": ("Month", "Date.Month", False, "Month"),
     "Method": ("Pricing method", "Date.Pricing Method", False, "Method"),
     "Island": ("Island", "Nodes.Island", False, None),
     "Region": ("Region", "Nodes.Region", False, None),
-    "Season": ("Season", "Date.Season", False, None),
+    "Season": ("Season", "Date.Season", False, "Season"),
     "Fuel": ("Fuel", "Plants.Fuel", False, None),
     "Part": ("Part of day", "Time.Part of Day", False, None),
 }
@@ -685,6 +780,11 @@ def fuel_colours():
         out.append({"properties": {"fill": {"solid": {"color": lit("'%s'" % c)}}},
                     "selector": {"data": [{"scopeId": {"Comparison": {"ComparisonKind": 0, "Left": f_col("Plants", "Fuel"), "Right": {"Literal": {"Value": "'%s'" % f}}}}}]}})
     return {"dataPoint": out}
+
+
+def by_measure(name):
+    """Colour each point with the hex code a measure returns"""
+    return {"dataPoint": [{"properties": {"fill": {"solid": {"color": {"expr": f_meas(name)}}}}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}]}}]}
 
 
 def node_map(title):
@@ -703,54 +803,142 @@ def scatter(title, detail, x, y):
 
 TTL = "NZ wholesale electricity"
 
+# Alt text: what each visual shows. No figures, because they change with the slicers. "m:" takes the text from a measure.
+# Text boxes are left out: a screen reader reads their text.
+ALT = {
+    "v00DataNote": "m:Data Note",
+    "v01SlicerThreshold": "Slicer. Sets the price per MWh at which a half-hour counts as a high price.",
+    "v01SlicerYear": "Slicer. Chooses years. Carries across pages.",
+    "v01SlicerMonth": "Slicer. Chooses months of the year. Carries across pages.",
+    "v01SlicerMethod": "Slicer. Chooses prices set before or after real-time pricing began in November 2022. Carries across pages.",
+    "v01SlicerSeason": "Slicer. Chooses seasons. Carries across the High prices and Generation mix pages.",
+    "v01SlicerIsland": "Slicer. Chooses the North Island or the South Island.",
+    "v01SlicerRegion": "Slicer. Chooses one or more of five regions.",
+    "v01SlicerPart": "Slicer. Chooses parts of the day.",
+    "v01SlicerFuel": "Slicer. Chooses fuels.",
+    "pg01Overview": {
+        "v02Headline": "m:Headline",
+        "v10Avg": "Card. Average price over all nodes in the latest year chosen, in dollars per MWh.",
+        "v11Chg": "Card. Percentage change in the average price of the latest year chosen, against the same dates a year earlier.",
+        "v12Spk": "Card. Share of half-hours when the national price was high, over all years chosen.",
+        "v13Ren": "Card. Renewable share of generation over all years chosen.",
+        "v20Ref": "Line chart. Average monthly price at Otahuhu in Auckland, Haywards in Wellington and Benmore in Waitaki. The three usually move together.",
+        "v21Year": "Column chart. Average price for each year, in dollars per MWh. The latest year may be a part year.",
+        "v22Gen": "Stacked column chart. Generation for each year split by fuel, in GWh. The latest year may be a part year.",
+        "v23Tab": "Table. One row for each year: average price and its change, median, 95th percentile and highest prices, number of high-price half-hours and renewable share.",
+    },
+    "pg02Spikes": {
+        "v10N": "Card. Number of half-hours with a high price.",
+        "v11T": "Card. Share of time when the price was high.",
+        "v12C": "Card. Share of the total bill that falls in high-price half-hours, for a user drawing the same power all the time.",
+        "v13D": "Card. Number of days with at least one high-price half-hour.",
+        "v14R": "Card. Share of high-price half-hours that fall in runs of seven or more days in a row. The title gives the longest run in days.",
+        "v20Mon": "Column chart. Number of high-price half-hours in each month.",
+        "v21Time": "Column chart. Number of high-price half-hours by hour of the day.",
+        "v22Mix": "Bar chart. Each fuel's share of generation in all half-hours, beside its share in high-price half-hours.",
+        "v23Top": "Table. High-price half-hours from the highest price down, with date, time, national price, Otahuhu and Benmore prices, and the highest node price.",
+    },
+    "pg03Regional": {
+        "v10Avg": "Card. Average price for the nodes chosen, in dollars per MWh.",
+        "v11Gap": "Card. Average Otahuhu price less average Benmore price, in dollars. The Island and Region slicers don't change it.",
+        "v12Hi": "Card. Name of the node furthest above the national average, among nodes priced on at least 90% of days.",
+        "v13Lo": "Card. Name of the node furthest below the national average, among nodes priced on at least 90% of days.",
+        "v20Map": "Map of New Zealand drawn from node positions. Burgundy dots are more than 5% above the national average price, navy dots more than 5% below and light gold dots in between.",
+        "v21Reg": "Bar chart. Percentage difference between each region's average price and the national average. Colours match the map.",
+        "v22Gap": "Column chart. Otahuhu price less Benmore price for each month. Above zero, Auckland paid more. The Island and Region slicers don't change it.",
+        "v23Tab": "Table. Nodes from furthest above the national average to furthest below, with region, average price, percentage difference and highest price.",
+    },
+    "pg04Generation": {
+        "v10G": "Card. Total generation in GWh, batteries left out.",
+        "v11R": "Card. Renewable share of generation. The Fuel slicer doesn't change it.",
+        "v13B": "Card. Energy released by batteries in GWh. It isn't counted in generation.",
+        "v20Mon": "Stacked column chart. Generation for each quarter split by fuel, in GWh. The latest quarter may be a part quarter.",
+        "v21Day": "Stacked area chart. Average output by hour of the day split by fuel, in megawatts.",
+        "v22Sc": "Scatter chart. One dot for each month, with renewable share across and national price up. The Fuel slicer doesn't change it.",
+        "v24Mx": "Table. Each fuel's share of generation for each year.",
+    },
+}
+
+
+def finish(pg):
+    """Add alt text, and set the tab order to run left to right and top to bottom"""
+    for i, v in enumerate(sorted(pg.visuals, key=lambda v: (v["position"]["y"], v["position"]["x"]))):
+        v["position"]["tabOrder"] = (i + 1) * 1000
+        if v["visual"]["visualType"] == "textbox":
+            continue
+        t = ALT.get(pg.id, {}).get(v["name"]) or ALT[v["name"]]
+        assert len(t) <= 250, v["name"]
+        v["visual"]["visualContainerObjects"]["general"] = [{"properties": {"altText": {"expr": f_meas(t[2:])} if t.startswith("m:") else lit("'%s'" % t.replace("'", "''"))}}]
+
 
 def pages_all():
     pages = []
     # ---------- Overview ----------
     pg = new_page("pg01Overview", "Overview", TTL + ": overview", ["Year", "Month", "Method"])
     layout(pg, [
-        (130, [(3, "v10Avg", card("Average price, all nodes ($ per MWh)", "Average Price")), (3, "v11Chg", card("Latest year, against the same dates a year earlier", "Latest Year Change %")),
-               (3, "v12Spk", card("Share of time at or above $300", "Spike Share of Time")), (3, "v13Ren", card("Renewable share of generation", "Renewable Share"))]),
+        (130, [(3, "v10Avg", card("m:Title Latest Price", "Latest Year Price")), (3, "v11Chg", card("m:Title Latest Change", "Latest Year Change %")),
+               (3, "v12Spk", card("m:Title High Price Share", "Spike Share of Time")), (3, "v13Ren", card("Renewable share of generation, all years chosen", "Renewable Share"))]),
         (340, [(8, "v20Ref", chart("lineChart", "Average monthly price at the three reference nodes ($ per MWh)", "Date.Month Start", list(REFS), colors=REFS, sort=MONTHS)),
-               (4, "v21Year", chart("clusteredColumnChart", "Average price by year ($ per MWh)", "Date.Year", ["m:Average Price"], colors={"m:Average Price": GOLD}, extra_obj=CATEGORICAL, sort=("Date.Year", "Ascending")))]),
-        (350, [(5, "v22Gen", chart("columnChart", "Generation by fuel and year (GWh)", "Date.Year", ["m:Generation GWh"], series="Plants.Fuel", extra_obj=dict(CATEGORICAL, **fuel_colours()), sort=("Date.Year", "Ascending"))),
-               (7, "v23Tab", table("Year by year", ["Date.Year", "m:Average Price", "m:Average Price Change %", "m:Median Half-hour Price", "m:95th Percentile Price", "m:Highest Node Price", "m:Spike Half-hours", "m:Renewable Share"],
+               (4, "v21Year", chart("clusteredColumnChart", "m:Title Price by Year", "Date.Year", ["m:Average Price"], colors={"m:Average Price": GOLD}, extra_obj=CATEGORICAL, sort=("Date.Year", "Ascending")))]),
+        (350, [(5, "v22Gen", chart("columnChart", "m:Title Generation by Year", "Date.Year", ["m:Generation GWh"], series="Plants.Fuel", extra_obj=dict(CATEGORICAL, **fuel_colours()), sort=("Date.Year", "Ascending"))),
+               (7, "v23Tab", table("m:Title Year Table", ["Date.Year", "m:Average Price", "m:Average Price Change %", "m:Median Half-hour Price", "m:95th Percentile Price", "m:Highest Node Price", "m:Spike Half-hours", "m:Renewable Share"],
                                    sort=("Date.Year", "Ascending"), totals=True))]),
     ])
+    # The finding sits in the empty half of the slicer row. Wrapped, so that it can run to two lines.
+    pg.add("v02Headline", span_x(6), 90, span_w(6), 90, base_visual("card", {"Values": {"projections": [proj("m:Headline")]}}, "",
+           {"categoryLabels": [{"properties": {"show": lit("false")}}],
+            "labels": [{"properties": {"fontSize": lit("14D")}}], "wordWrap": [{"properties": {"show": lit("true")}}]}))
     pages.append(pg)
     # ---------- Spikes ----------
-    pg = new_page("pg02Spikes", "Price spikes", TTL + ": price spikes", ["Threshold", "Year", "Month", "Season", "Method"])
+    pg = new_page("pg02Spikes", "High prices", TTL + ": high prices", ["Threshold", "Year", "Month", "Season", "Method"])
     layout(pg, [
-        (130, [(3, "v10N", card("Half-hours at or above the threshold", "Spike Half-hours")), (3, "v11T", card("Share of time", "Spike Share of Time")),
-               (3, "v12C", card("Share of cost for a constant user", "Spike Share of Cost")), (3, "v13D", card("Days with a spike", "Spike Days"))]),
-        (340, [(8, "v20Mon", chart("clusteredColumnChart", "Spike half-hours by month", "Date.Month Start", ["m:Spike Half-hours"], colors={"m:Spike Half-hours": WINE}, sort=MONTHS)),
-               (4, "v21Time", chart("clusteredColumnChart", "Spike half-hours by hour of day", "Time.Hour", ["m:Spike Half-hours"], colors={"m:Spike Half-hours": WINE}, sort=("Time.Hour", "Ascending")))]),
-        (350, [(5, "v22Mix", chart("clusteredBarChart", "Share of generation: all half-hours against spikes", "Plants.Fuel", ["m:Generation Share", "m:Generation Share in Spikes"],
+        (130, []),
+        (340, [(8, "v20Mon", chart("clusteredColumnChart", "High-price half-hours by month", "Date.Month Start", ["m:Spike Half-hours"], colors={"m:Spike Half-hours": WINE}, sort=MONTHS)),
+               (4, "v21Time", chart("clusteredColumnChart", "High-price half-hours by hour of day", "Time.Hour", ["m:Spike Half-hours"], colors={"m:Spike Half-hours": WINE}, sort=("Time.Hour", "Ascending")))]),
+        (350, [(5, "v22Mix", chart("clusteredBarChart", "Share of generation: all half-hours against high-price ones", "Plants.Fuel", ["m:Generation Share", "m:Generation Share in Spikes"],
                                    colors={"m:Generation Share": NAVY, "m:Generation Share in Spikes": WINE}, sort=("Plants.Fuel", "Ascending"))),
-               (7, "v23Top", table("Spike half-hours, highest first ($ per MWh)", ["Date.Date", "Time.Time", "m:Spike National Price", "m:Spike Otahuhu Price", "m:Spike Benmore Price", "m:Spike Highest Node Price"],
+               (7, "v23Top", table("High-price half-hours, highest first ($ per MWh)", ["Date.Date", "Time.Time", "m:Spike National Price", "m:Spike Otahuhu Price", "m:Spike Benmore Price", "m:Spike Highest Node Price"],
                                    sort=("m:Spike National Price", "Descending"), totals=False))]),
     ])
+    for v in pg.visuals:
+        if v["name"] == "v22Mix":  # only here: elsewhere this measure isn't compared with high-price half-hours
+            v["visual"]["query"]["queryState"]["Y"]["projections"][0]["displayName"] = "All half-hours"
+    five = int((WIDTH - 4 * GAP) / 5)
+    for i, (n, t, m) in enumerate([("v10N", "High-price half-hours", "Spike Half-hours"), ("v11T", "Share of time", "Spike Share of Time"),
+                                   ("v12C", "Share of cost for a constant user", "Spike Share of Cost"), ("v13D", "Days with a high price", "Spike Days"),
+                                   ("v14R", "m:Title Long Runs", "High Price Share in Long Runs")]):
+        pg.add(n, LEFT + i * (five + GAP), 200, five, 130, card(t, m))
     pages.append(pg)
     # ---------- Regional ----------
     pg = new_page("pg03Regional", "Regional prices", TTL + ": regional prices", ["Year", "Month", "Method", "Island", "Region", "Part"])
-    layout(pg, [(130, [(3, "v10Avg", card("Average price ($ per MWh)", "Average Price")), (3, "v11Gap", card("Otahuhu less Benmore ($ per MWh)", "Otahuhu-Benmore Gap")),
+    layout(pg, [(130, [(3, "v10Avg", card("Average price ($ per MWh)", "Average Price")), (3, "v11Gap", card("Otahuhu less Benmore ($, not affected by region)", "Otahuhu-Benmore Gap")),
                        (3, "v12Hi", card("Furthest above the national average", "Highest Priced Node", 18)), (3, "v13Lo", card("Furthest below the national average", "Lowest Priced Node", 18))])])
     pg.add("v20Map", span_x(0), 350, span_w(4), 710, node_map("Nodes by price: burgundy over 5% above national, navy over 5% below"))
-    pg.add("v21Reg", span_x(4), 350, span_w(4), 340, chart("clusteredBarChart", "Average price by region ($ per MWh)", "Nodes.Region", ["m:Average Price"], colors={"m:Average Price": GOLD}, sort=("Nodes.Region", "Ascending")))
-    pg.add("v22Gap", span_x(8), 350, span_w(4), 340, chart("clusteredColumnChart", "Otahuhu less Benmore by month ($ per MWh)", "Date.Month Start", ["m:Otahuhu-Benmore Gap"], colors={"m:Otahuhu-Benmore Gap": TEAL}, sort=MONTHS))
-    pg.add("v23Tab", span_x(4), 710, span_w(8), 350, table("Nodes, against the national average for the same dates", ["Nodes.Node Name", "Nodes.Region", "m:Average Price", "m:National Average, Same Dates", "m:Difference from National %", "m:Highest Node Price", "m:Price Days"],
+    pg.add("v21Reg", span_x(4), 350, span_w(4), 340, chart("clusteredBarChart", "Regions, against the national average", "Nodes.Region", ["m:Difference from National %"], sort=("Nodes.Region", "Ascending"),
+                                                               extra_obj=dict(by_measure("Node Colour"), labels=[{"properties": {"show": lit("true")}}])))
+    pg.add("v22Gap", span_x(8), 350, span_w(4), 340, chart("clusteredColumnChart", "Otahuhu less Benmore by month ($ per MWh, not affected by region)", "Date.Month Start", ["m:Otahuhu-Benmore Gap"], colors={"m:Otahuhu-Benmore Gap": TEAL}, sort=MONTHS))
+    pg.add("v23Tab", span_x(4), 710, span_w(8), 350, table("Nodes priced on at least 90% of days, against the national average for the same dates", ["Nodes.Node Name", "Nodes.Region", "m:Average Price", "m:Difference from National %", "m:Highest Node Price"],
                                                                sort=("m:Difference from National %", "Descending"), totals=False))
+    # Same rule as the two cards, so the table and the cards agree.
+    pg.visuals[-1]["filterConfig"] = {"filters": [{"name": "f90PercentOfDays", "field": f_meas("Priced Most Days"), "type": "Advanced", "filter": {
+        "Version": 2, "From": [{"Name": "_", "Entity": "_Measures", "Type": 0}],
+        "Where": [{"Condition": {"Comparison": {"ComparisonKind": 0,
+                                                "Left": {"Measure": {"Expression": {"SourceRef": {"Source": "_"}}, "Property": "Priced Most Days"}},
+                                                "Right": {"Literal": {"Value": "1L"}}}}}]}, "howCreated": "User"}]}
     pages.append(pg)
     # ---------- Generation ----------
+    quarters = chart("columnChart", "m:Title Generation by Quarter", "Date.Year", ["m:Generation GWh"], series="Plants.Fuel",
+                     extra_obj=dict(fuel_colours(), categoryAxis=[{"properties": {"concatenateLabels": lit("false")}}]), sort=("Date.Year", "Ascending"))
+    quarters["query"]["queryState"]["Category"]["projections"].append(proj("Date.Quarter", True))
+    quarters["query"]["sortDefinition"]["sort"].append({"field": field_of("Date.Quarter"), "direction": "Ascending"})
     pg = new_page("pg04Generation", "Generation mix", TTL + ": generation mix", ["Year", "Month", "Method", "Season", "Fuel"])
     layout(pg, [
-        (130, [(3, "v10G", card("Generation (GWh)", "Generation GWh")), (3, "v11R", card("Renewable share", "Renewable Share")), (3, "v12T", card("Thermal share", "Thermal Share")),
-               (3, "v13B", card("Battery discharge (GWh, not in generation)", "Battery Discharge GWh"))]),
-        (340, [(8, "v20Mon", chart("columnChart", "Generation by fuel and month (GWh)", "Date.Month Start", ["m:Generation GWh"], series="Plants.Fuel", extra_obj=fuel_colours(), sort=MONTHS)),
+        (130, [(4, "v10G", card("Generation (GWh)", "Generation GWh")), (4, "v11R", card("Renewable share, all fuels", "Renewable Share")),
+               (4, "v13B", card("Battery discharge (GWh, not in generation)", "Battery Discharge GWh"))]),
+        (340, [(8, "v20Mon", quarters),
                (4, "v21Day", chart("stackedAreaChart", "Average output by hour of day (MW)", "Time.Hour", ["m:Average Output MW"], series="Plants.Fuel", extra_obj=fuel_colours(), sort=("Time.Hour", "Ascending")))]),
-        (350, [(4, "v22Sc", scatter("Each month: renewable share (across) and national price (up)", "Date.Year Month", "Renewable Share", "National Price")),
-               (4, "v23Pl", chart("clusteredBarChart", "Generation by plant (GWh)", "Plants.Plant", ["m:Generation GWh"], colors={"m:Generation GWh": NAVY}, sort=("m:Generation GWh", "Descending"))),
-               (4, "v24Mx", matrix("Share of generation by year", ["Plants.Fuel"], ["Date.Year"], ["m:Generation Share"]))]),
+        (350, [(7, "v22Sc", scatter("Each month, all fuels: renewable share (across) and national price (up)", "Date.Year Month", "Renewable Share", "National Price")),
+               (5, "v24Mx", matrix("Share of generation by year", ["Plants.Fuel"], ["Date.Year"], ["m:Generation Share"]))]),
     ])
     pages.append(pg)
     # ---------- Notes ----------
@@ -766,10 +954,11 @@ def pages_all():
         ("Trading period - ", "A half-hour. A normal day has 48. The day clocks go forward has 46 and the day they go back has 50. Charts by time of day use clock time.", 14),
         ("National price - ", "The simple average of all nodes in the half-hour. It isn't weighted by how much power each node uses, so it will differ from published demand-weighted averages.", 14),
         ("Reference nodes - ", "Otahuhu (Auckland), Haywards (Wellington) and Benmore (Waitaki), the 220 kV points OTA2201, HAY2201 and BEN2201. They are common benchmarks for the two islands.", 14),
-        ("Spike - ", "A half-hour when the national price is at or above the threshold in the slicer. $300 is my starting point, not an official definition. The Overview page always uses $300.", 14),
-        ("Share of cost for a constant user - ", "For someone drawing the same power all day, every day, at the national price: the part of the bill that falls in spike half-hours.", 14),
+        ("High price - ", "A half-hour when the national price is at or above the level in the slicer. $300 is my starting point, not an official definition. The Overview page always uses $300.", 14),
+        ("Run - ", "Consecutive days that each have at least one high-price half-hour.", 14),
+        ("Share of cost for a constant user - ", "For someone drawing the same power all day, every day, at the national price: the part of the bill that falls in high-price half-hours.", 14),
         ("Otahuhu less Benmore - ", "Positive when Auckland pays more than the Waitaki hydro stations are paid. Losses and limits on moving power north widen it.", 14),
-        ("Furthest above and below - ", "The cards on the Regional prices page only consider nodes priced on at least 90% of the days selected. The table lists every node.", 14),
+        ("Furthest above and below - ", "The cards and table on the Regional prices page only include nodes priced on at least 90% of the days selected. The map also shows most newer nodes.", 14),
         ("Difference from national - ", "Each node is compared with the all-node average over the dates that node has prices. New nodes are not measured against years before they opened.", 14),
         ("Renewable - ", "Hydro, geothermal, wind, solar and wood. Gas, coal and diesel are thermal.", 14),
         ("Average output - ", "Megawatt-hours divided by hours, in megawatts (MW).", 14),
@@ -777,7 +966,7 @@ def pages_all():
     ]))
     pg.add("v02Notes", 960, 90, 930, 970, textbox([
         ("Notes and caveats", None, 18),
-        ("Change in pricing method - ", "Until 31 October 2022, final prices were worked out after the event. From 1 November 2022 they come from real-time dispatch prices. Treat comparisons across that date with care, spikes most of all. The Pricing method slicer keeps the two apart.", 14),
+        ("Change in pricing method - ", "Until 31 October 2022, final prices were worked out after the event. From 1 November 2022 they come from real-time dispatch prices. Treat comparisons across that date with care, high prices most of all. The Pricing method slicer keeps the two apart.", 14),
         ("Generation is not the whole country - ", "The source maps metered injections to known plants. Some smaller generation inside local networks isn't in it, and rooftop solar isn't either. The Electricity Authority calls the figures estimates and plans to replace the series.", 14),
         ("Coal - ", "The source codes Huntly units 1 to 4 as coal. Those units can also burn gas, so some of what is shown as coal may be gas.", 14),
         ("Fuel codes - ", "Most plants added since August 2024 use new codes (HYD, GEO, WIN, SOL). They are merged with the older names here.", 14),
@@ -789,7 +978,9 @@ def pages_all():
         ("What this can't show - ", "Hydro lake levels, demand and plant outages all move prices and none of them is in this data. The report shows what happened alongside high prices. It doesn't prove the cause.", 14),
         ("Source - ", "This work is based on data from www.emi.ea.govt.nz provided by the Electricity Authority (New Zealand), licensed for reuse under the Creative Commons Attribution 4.0 International licence (creativecommons.org/licenses/by/4.0). I left the prices unchanged, converted generation from kWh to MWh, merged the fuel codes and placed 18 nodes in regions. The Electricity Authority has not endorsed this work.", 14),
     ]))
-    pages.insert(0, pg)  # shown first, so it is also the page the report opens on
+    pages.append(pg)  # last, so the report opens on the Overview page
+    for pg in pages:
+        finish(pg)
     return pages
 
 
@@ -806,6 +997,13 @@ def build_report(rp):
             dst = os.path.join(rp, os.path.relpath(base, src), f)
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(os.path.join(base, f), dst)
+    # The shared theme styles the newer card type only. This gives the card type used here the same treatment.
+    tp = os.path.join(rp, "StaticResources", "RegisteredResources", "Tim_OFlaherty.json")
+    with open(tp, encoding="utf-8-sig") as f:
+        theme = json.load(f)
+    theme["visualStyles"].setdefault("card", {"*": {
+        "labels": [{"fontSize": 28, "fontFamily": "Georgia", "color": {"solid": {"color": NAVY}}}], "categoryLabels": [{"show": False}]}})
+    jwrite(tp, theme)
     jwrite(os.path.join(D, "pages", "pages.json"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
         "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})

@@ -7,7 +7,7 @@
     "z": 7000,
     "height": 130,
     "width": 450,
-    "tabOrder": 7000
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "card",
@@ -94,8 +94,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Latest Change"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Latest year, against the same dates a year earlier'"
+                  "Value": "'Card. Percentage change in the average price of the latest year chosen, against the same dates a year earlier.'"
                 }
               }
             }

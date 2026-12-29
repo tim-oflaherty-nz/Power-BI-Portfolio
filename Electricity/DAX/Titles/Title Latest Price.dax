@@ -1,0 +1,1 @@
+YEAR ( MAX ( Prices[Date] ) ) & " average price, all nodes ($ per MWh)"

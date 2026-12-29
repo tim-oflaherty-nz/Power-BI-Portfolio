@@ -256,3 +256,128 @@ createOrReplace
 				RETURN CALCULATE ( [Average Price Change %], 'Date'[Year] = Y )
 			formatString: +0.0%;-0.0%;0.0%
 			displayFolder: Price
+
+		/// Average price in the latest year of the selection
+		measure 'Latest Year Price' =
+				VAR Y = YEAR ( MAX ( Prices[Date] ) )
+				RETURN CALCULATE ( [Average Price], 'Date'[Year] = Y )
+			formatString: \$#,0.00;-\$#,0.00;\$0.00
+			displayFolder: Price
+
+		/// 1 when a node has prices on at least 90% of the days selected. Filters the node table.
+		measure 'Priced Most Days' =
+				VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+				RETURN IF ( [Price Days] >= 0.9 * AllDays, 1 )
+			formatString: #,0
+			displayFolder: Price
+
+		/// Share of high-price half-hours that fall in runs of seven days or more. A run is consecutive days that each have at least one.
+		measure 'High Price Share in Long Runs' =
+				VAR T = [Threshold]
+				VAR HighDays = CALCULATETABLE ( VALUES ( 'Half Hours'[Date] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+				VAR Keyed =
+				    ADDCOLUMNS (
+				        HighDays,
+				        "@Run", INT ( 'Half Hours'[Date] ) - RANKX ( HighDays, 'Half Hours'[Date], , ASC ),
+				        "@N", [Spike Half-hours]
+				    )
+				VAR Runs = GROUPBY ( Keyed, [@Run], "@Days", COUNTX ( CURRENTGROUP (), 1 ), "@Half", SUMX ( CURRENTGROUP (), [@N] ) )
+				RETURN DIVIDE ( SUMX ( FILTER ( Runs, [@Days] >= 7 ), [@Half] ) + 0, SUMX ( Runs, [@Half] ) )
+			formatString: 0.0%
+			displayFolder: Spikes
+
+		/// Days in the longest run of consecutive days with a high price
+		measure 'Longest High Price Run' =
+				VAR T = [Threshold]
+				VAR HighDays = CALCULATETABLE ( VALUES ( 'Half Hours'[Date] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+				VAR Keyed =
+				    ADDCOLUMNS (
+				        HighDays,
+				        "@Run", INT ( 'Half Hours'[Date] ) - RANKX ( HighDays, 'Half Hours'[Date], , ASC ),
+				        "@N", [Spike Half-hours]
+				    )
+				VAR Runs = GROUPBY ( Keyed, [@Run], "@Days", COUNTX ( CURRENTGROUP (), 1 ), "@Half", SUMX ( CURRENTGROUP (), [@N] ) )
+				RETURN MAXX ( Runs, [@Days] ) + 0
+			formatString: #,0
+			displayFolder: Spikes
+
+		/// The main finding for the latest year in the selection
+		measure Headline =
+				VAR Y = YEAR ( MAX ( Prices[Date] ) )
+				VAR PriceEnd = [Latest Price Date]
+				VAR GenEnd = [Latest Generation Date]
+				VAR Chosen = ISFILTERED ( 'Date'[Month] ) || ISFILTERED ( 'Date'[Pricing Method] )
+				VAR PartPrice = NOT Chosen && Y = YEAR ( PriceEnd ) && PriceEnd < DATE ( Y, 12, 31 )
+				VAR PartGen = NOT Chosen && Y = YEAR ( GenEnd ) && GenEnd < DATE ( Y, 12, 31 )
+				VAR P = [Latest Year Price]
+				VAR C = [Latest Year Change %]
+				VAR Ren = CALCULATE ( [Renewable Share], 'Date'[Year] = Y )
+				VAR RenBefore =
+				    CALCULATE (
+				        CALCULATE (
+				            [Renewable Share],
+				            SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( 'Date'[Date] ), KEEPFILTERS ( 'Date'[Date] <= GenEnd ) ) )
+				        ),
+				        'Date'[Year] = Y
+				    )
+				VAR PriceText =
+				    IF ( Chosen, "The dates chosen in " ) & Y
+				        & IF ( PartPrice, " to " & FORMAT ( PriceEnd, "d mmmm" ) )
+				        & " averaged " & FORMAT ( P, "\$#,0" ) & " per MWh"
+				        & IF ( ISBLANK ( C ), ". There is no earlier year to compare.",
+				            ", " & IF ( C < 0, "down ", "up " ) & FORMAT ( ABS ( C ), "0%" ) & " on the same dates in " & ( Y - 1 ) & "." )
+				VAR GenText =
+				    IF ( NOT ISBLANK ( Ren ),
+				        " Renewables supplied " & FORMAT ( Ren, "0%" ) & " of generation"
+				            & IF ( PartGen, " to " & FORMAT ( GenEnd, "d mmmm" ) )
+				            & IF ( NOT ISBLANK ( RenBefore ), ", against " & FORMAT ( RenBefore, "0%" ) & " a year earlier" )
+				            & "." )
+				RETURN IF ( NOT ISBLANK ( P ), PriceText & GenText )
+			displayFolder: Titles
+
+		measure 'Title Latest Price' = YEAR ( MAX ( Prices[Date] ) ) & " average price, all nodes ($ per MWh)"
+			displayFolder: Titles
+
+		measure 'Title Latest Change' =
+				VAR Y = YEAR ( MAX ( Prices[Date] ) )
+				RETURN Y & " against the same dates in " & ( Y - 1 )
+			displayFolder: Titles
+
+		/// Says when the latest year is a part year
+		measure 'Title Price by Year' =
+				VAR LastDay = [Latest Price Date]
+				VAR Shown = MAX ( Prices[Date] )
+				RETURN
+				    "Average price by year ($ per MWh"
+				        & IF ( Shown = LastDay && LastDay < DATE ( YEAR ( LastDay ), 12, 31 ), ", " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+				        & ")"
+			displayFolder: Titles
+
+		/// Says when the latest year is a part year
+		measure 'Title Generation by Year' =
+				VAR LastDay = [Latest Generation Date]
+				VAR Shown = MAX ( Generation[Date] )
+				RETURN
+				    "Generation by fuel and year (GWh"
+				        & IF ( Shown = LastDay && LastDay < DATE ( YEAR ( LastDay ), 12, 31 ), ", " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+				        & ")"
+			displayFolder: Titles
+
+		measure 'Title Long Runs' = "In runs of 7+ days (longest " & [Longest High Price Run] & ")"
+			displayFolder: Titles
+
+		measure 'Title High Price Share' = "Share of time at " & FORMAT ( [Threshold], "\$#,0" ) & " or more, all years chosen"
+			displayFolder: Titles
+
+		measure 'Title Year Table' = "Year by year (high price: " & FORMAT ( [Threshold], "\$#,0" ) & " or more per MWh)"
+			displayFolder: Titles
+
+		/// Says when the latest quarter is a part quarter
+		measure 'Title Generation by Quarter' =
+				VAR LastDay = [Latest Generation Date]
+				VAR QuarterEnd = EOMONTH ( DATE ( YEAR ( LastDay ), QUARTER ( LastDay ) * 3, 1 ), 0 )
+				RETURN
+				    "Generation by fuel and quarter (GWh"
+				        & IF ( MAX ( Generation[Date] ) = LastDay && LastDay < QuarterEnd, ", Q" & QUARTER ( LastDay ) & " " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+				        & ")"
+			displayFolder: Titles

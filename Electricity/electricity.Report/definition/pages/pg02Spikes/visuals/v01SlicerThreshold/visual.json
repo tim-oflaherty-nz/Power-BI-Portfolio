@@ -28,7 +28,8 @@
               },
               "queryRef": "Spike Threshold.Label",
               "nativeQueryRef": "Label",
-              "active": true
+              "active": true,
+              "displayName": "Threshold"
             }
           ]
         }
@@ -143,7 +144,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Spike threshold ($ per MWh)'"
+                  "Value": "'High-price level ($ per MWh)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Slicer. Sets the price per MWh at which a half-hour counts as a high price.'"
                 }
               }
             }

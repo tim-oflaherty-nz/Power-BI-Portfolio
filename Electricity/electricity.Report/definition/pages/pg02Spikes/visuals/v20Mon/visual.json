@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 350,
-    "z": 12000,
+    "z": 8000,
     "height": 340,
     "width": 1233,
-    "tabOrder": 12000
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Measures.Spike Half-hours",
-              "nativeQueryRef": "Spike Half-hours"
+              "nativeQueryRef": "Spike Half-hours",
+              "displayName": "High-price half-hours"
             }
           ]
         }
@@ -116,7 +117,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Spike half-hours by month'"
+                  "Value": "'High-price half-hours by month'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart. Number of high-price half-hours in each month.'"
                 }
               }
             }

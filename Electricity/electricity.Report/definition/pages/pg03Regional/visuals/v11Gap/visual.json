@@ -95,7 +95,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Otahuhu less Benmore ($ per MWh)'"
+                  "Value": "'Otahuhu less Benmore ($, not affected by region)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Average Otahuhu price less average Benmore price, in dollars. The Island and Region slicers don''t change it.'"
                 }
               }
             }

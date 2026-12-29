@@ -4,10 +4,10 @@
   "position": {
     "x": 1283,
     "y": 350,
-    "z": 13000,
+    "z": 12000,
     "height": 340,
     "width": 607,
-    "tabOrder": 13000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "stackedAreaChart",
@@ -490,6 +490,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Average output by hour of day (MW)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Stacked area chart. Average output by hour of the day split by fuel, in megawatts.'"
                 }
               }
             }

@@ -7,7 +7,7 @@
     "z": 8000,
     "height": 130,
     "width": 450,
-    "tabOrder": 8000
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "card",
@@ -94,8 +94,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title High Price Share"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Share of time at or above $300'"
+                  "Value": "'Card. Share of half-hours when the national price was high, over all years chosen.'"
                 }
               }
             }

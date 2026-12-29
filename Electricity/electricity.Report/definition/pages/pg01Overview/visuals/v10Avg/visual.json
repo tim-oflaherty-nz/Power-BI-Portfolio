@@ -7,7 +7,7 @@
     "z": 6000,
     "height": 130,
     "width": 450,
-    "tabOrder": 6000
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "card",
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Average Price"
+                  "Property": "Latest Year Price"
                 }
               },
-              "queryRef": "_Measures.Average Price",
-              "nativeQueryRef": "Average Price"
+              "queryRef": "_Measures.Latest Year Price",
+              "nativeQueryRef": "Latest Year Price"
             }
           ]
         }
@@ -94,8 +94,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Latest Price"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Average price, all nodes ($ per MWh)'"
+                  "Value": "'Card. Average price over all nodes in the latest year chosen, in dollars per MWh.'"
                 }
               }
             }

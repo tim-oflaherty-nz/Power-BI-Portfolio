@@ -251,6 +251,19 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Map of New Zealand drawn from node positions. Burgundy dots are more than 5% above the national average price, navy dots more than 5% below and light gold dots in between.'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true

@@ -115,14 +115,31 @@
               {
                 "textRuns": [
                   {
-                    "value": "Spike - ",
+                    "value": "High price - ",
                     "textStyle": {
                       "fontSize": "14pt",
                       "fontWeight": "bold"
                     }
                   },
                   {
-                    "value": "A half-hour when the national price is at or above the threshold in the slicer. $300 is my starting point, not an official definition. The Overview page always uses $300.",
+                    "value": "A half-hour when the national price is at or above the level in the slicer. $300 is my starting point, not an official definition. The Overview page always uses $300.",
+                    "textStyle": {
+                      "fontSize": "14pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Run - ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "Consecutive days that each have at least one high-price half-hour.",
                     "textStyle": {
                       "fontSize": "14pt"
                     }
@@ -139,7 +156,7 @@
                     }
                   },
                   {
-                    "value": "For someone drawing the same power all day, every day, at the national price: the part of the bill that falls in spike half-hours.",
+                    "value": "For someone drawing the same power all day, every day, at the national price: the part of the bill that falls in high-price half-hours.",
                     "textStyle": {
                       "fontSize": "14pt"
                     }
@@ -173,7 +190,7 @@
                     }
                   },
                   {
-                    "value": "The cards on the Regional prices page only consider nodes priced on at least 90% of the days selected. The table lists every node.",
+                    "value": "The cards and table on the Regional prices page only include nodes priced on at least 90% of the days selected. The map also shows most newer nodes.",
                     "textStyle": {
                       "fontSize": "14pt"
                     }

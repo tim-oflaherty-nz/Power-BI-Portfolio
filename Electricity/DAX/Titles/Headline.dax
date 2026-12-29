@@ -1,0 +1,30 @@
+VAR Y = YEAR ( MAX ( Prices[Date] ) )
+VAR PriceEnd = [Latest Price Date]
+VAR GenEnd = [Latest Generation Date]
+VAR Chosen = ISFILTERED ( 'Date'[Month] ) || ISFILTERED ( 'Date'[Pricing Method] )
+VAR PartPrice = NOT Chosen && Y = YEAR ( PriceEnd ) && PriceEnd < DATE ( Y, 12, 31 )
+VAR PartGen = NOT Chosen && Y = YEAR ( GenEnd ) && GenEnd < DATE ( Y, 12, 31 )
+VAR P = [Latest Year Price]
+VAR C = [Latest Year Change %]
+VAR Ren = CALCULATE ( [Renewable Share], 'Date'[Year] = Y )
+VAR RenBefore =
+    CALCULATE (
+        CALCULATE (
+            [Renewable Share],
+            SAMEPERIODLASTYEAR ( CALCULATETABLE ( VALUES ( 'Date'[Date] ), KEEPFILTERS ( 'Date'[Date] <= GenEnd ) ) )
+        ),
+        'Date'[Year] = Y
+    )
+VAR PriceText =
+    IF ( Chosen, "The dates chosen in " ) & Y
+        & IF ( PartPrice, " to " & FORMAT ( PriceEnd, "d mmmm" ) )
+        & " averaged " & FORMAT ( P, "\$#,0" ) & " per MWh"
+        & IF ( ISBLANK ( C ), ". There is no earlier year to compare.",
+            ", " & IF ( C < 0, "down ", "up " ) & FORMAT ( ABS ( C ), "0%" ) & " on the same dates in " & ( Y - 1 ) & "." )
+VAR GenText =
+    IF ( NOT ISBLANK ( Ren ),
+        " Renewables supplied " & FORMAT ( Ren, "0%" ) & " of generation"
+            & IF ( PartGen, " to " & FORMAT ( GenEnd, "d mmmm" ) )
+            & IF ( NOT ISBLANK ( RenBefore ), ", against " & FORMAT ( RenBefore, "0%" ) & " a year earlier" )
+            & "." )
+RETURN IF ( NOT ISBLANK ( P ), PriceText & GenText )

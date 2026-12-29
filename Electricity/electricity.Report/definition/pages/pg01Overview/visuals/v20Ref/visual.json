@@ -7,7 +7,7 @@
     "z": 10000,
     "height": 340,
     "width": 1233,
-    "tabOrder": 10000
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "lineChart",
@@ -184,6 +184,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Average monthly price at the three reference nodes ($ per MWh)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Line chart. Average monthly price at Otahuhu in Auckland, Haywards in Wellington and Benmore in Waitaki. The three usually move together.'"
                 }
               }
             }

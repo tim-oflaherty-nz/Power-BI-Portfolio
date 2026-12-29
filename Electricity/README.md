@@ -6,11 +6,11 @@ A Power BI report on what New Zealand wholesale electricity cost, where, and wha
 
 | Page | What it shows |
 |---|---|
-| Definitions and notes | What each term means and what the data can't show |
 | Overview | Prices at three reference nodes, price by year, generation by fuel |
-| Price spikes | Half-hours above a price you choose: when they happened and what was running |
+| High prices | Half-hours above a price you choose: when they happened, how long they lasted and what was running |
 | Regional prices | Every price node against the national average, with a map drawn from grid coordinates |
-| Generation mix | Fuel by month and time of day, renewable share, output by plant |
+| Generation mix | Fuel by quarter, year and time of day, and how prices fall as the renewable share rises |
+| Definitions and notes | What each term means and what the data can't show |
 
 ## The data
 
@@ -44,7 +44,8 @@ Run the download script again. It fetches only new or changed files. Then run `p
 
 - **Star schema:** prices and generation share Date and Time tables.
 - **Daylight saving:** trading periods are converted to clock time, so the 46 and 50 period days line up with the rest.
-- **Half Hours table:** one row per half-hour with the national average and reference prices, so that spike measures don't scan 30 million rows.
+- **Half Hours table:** one row per half-hour with the national average and reference prices, so that high-price measures don't scan 30 million rows.
+- **Accessibility:** every chart, table, card and slicer has alt text, and the tab order follows the layout. The alt text says what each visual shows and leaves out figures, because they change with the slicers.
 
 I chose the topic, scope and questions. An AI assistant wrote the scripts and did much of the build and analysis, working to my direction.
 

@@ -4,10 +4,10 @@
   "position": {
     "x": 813,
     "y": 710,
-    "z": 15000,
+    "z": 11000,
     "height": 350,
     "width": 1077,
-    "tabOrder": 15000
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "tableEx",
@@ -55,7 +55,8 @@
                 }
               },
               "queryRef": "_Measures.Spike National Price",
-              "nativeQueryRef": "Spike National Price"
+              "nativeQueryRef": "Spike National Price",
+              "displayName": "National price"
             },
             {
               "field": {
@@ -69,7 +70,8 @@
                 }
               },
               "queryRef": "_Measures.Spike Otahuhu Price",
-              "nativeQueryRef": "Spike Otahuhu Price"
+              "nativeQueryRef": "Spike Otahuhu Price",
+              "displayName": "Otahuhu price"
             },
             {
               "field": {
@@ -83,7 +85,8 @@
                 }
               },
               "queryRef": "_Measures.Spike Benmore Price",
-              "nativeQueryRef": "Spike Benmore Price"
+              "nativeQueryRef": "Spike Benmore Price",
+              "displayName": "Benmore price"
             },
             {
               "field": {
@@ -97,7 +100,8 @@
                 }
               },
               "queryRef": "_Measures.Spike Highest Node Price",
-              "nativeQueryRef": "Spike Highest Node Price"
+              "nativeQueryRef": "Spike Highest Node Price",
+              "displayName": "Highest node price"
             }
           ]
         }
@@ -163,7 +167,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Spike half-hours, highest first ($ per MWh)'"
+                  "Value": "'High-price half-hours, highest first ($ per MWh)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. High-price half-hours from the highest price down, with date, time, national price, Otahuhu and Benmore prices, and the highest node price.'"
                 }
               }
             }

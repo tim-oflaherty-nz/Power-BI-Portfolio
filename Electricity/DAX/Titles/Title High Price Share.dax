@@ -1,0 +1,1 @@
+"Share of time at " & FORMAT ( [Threshold], "\$#,0" ) & " or more, all years chosen"

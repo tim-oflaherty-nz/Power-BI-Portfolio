@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 350,
-    "z": 12000,
+    "z": 11000,
     "height": 340,
     "width": 1233,
-    "tabOrder": 12000
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "columnChart",
@@ -23,11 +23,26 @@
                       "Entity": "Date"
                     }
                   },
-                  "Property": "Month Start"
+                  "Property": "Year"
                 }
               },
-              "queryRef": "Date.Month Start",
-              "nativeQueryRef": "Month Start",
+              "queryRef": "Date.Year",
+              "nativeQueryRef": "Year",
+              "active": true
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Quarter"
+                }
+              },
+              "queryRef": "Date.Quarter",
+              "nativeQueryRef": "Quarter",
               "active": true
             }
           ]
@@ -80,7 +95,20 @@
                     "Entity": "Date"
                   }
                 },
-                "Property": "Month Start"
+                "Property": "Year"
+              }
+            },
+            "direction": "Ascending"
+          },
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Date"
+                  }
+                },
+                "Property": "Quarter"
               }
             },
             "direction": "Ascending"
@@ -460,6 +488,19 @@
             ]
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "concatenateLabels": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -488,8 +529,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Generation by Quarter"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Generation by fuel and month (GWh)'"
+                  "Value": "'Stacked column chart. Generation for each quarter split by fuel, in GWh. The latest quarter may be a part quarter.'"
                 }
               }
             }

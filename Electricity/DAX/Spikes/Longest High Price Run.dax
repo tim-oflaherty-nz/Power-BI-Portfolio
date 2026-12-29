@@ -1,0 +1,10 @@
+VAR T = [Threshold]
+VAR HighDays = CALCULATETABLE ( VALUES ( 'Half Hours'[Date] ), KEEPFILTERS ( FILTER ( ALL ( 'Half Hours'[National Price] ), 'Half Hours'[National Price] >= T ) ) )
+VAR Keyed =
+    ADDCOLUMNS (
+        HighDays,
+        "@Run", INT ( 'Half Hours'[Date] ) - RANKX ( HighDays, 'Half Hours'[Date], , ASC ),
+        "@N", [Spike Half-hours]
+    )
+VAR Runs = GROUPBY ( Keyed, [@Run], "@Days", COUNTX ( CURRENTGROUP (), 1 ), "@Half", SUMX ( CURRENTGROUP (), [@N] ) )
+RETURN MAXX ( Runs, [@Days] ) + 0

@@ -1,0 +1,6 @@
+VAR LastDay = [Latest Generation Date]
+VAR Shown = MAX ( Generation[Date] )
+RETURN
+    "Generation by fuel and year (GWh"
+        & IF ( Shown = LastDay && LastDay < DATE ( YEAR ( LastDay ), 12, 31 ), ", " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+        & ")"

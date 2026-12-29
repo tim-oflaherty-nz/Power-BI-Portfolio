@@ -178,6 +178,26 @@
           }
         ]
       }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "fontSize": 28,
+            "fontFamily": "Georgia",
+            "color": {
+              "solid": {
+                "color": "#25455F"
+              }
+            }
+          }
+        ],
+        "categoryLabels": [
+          {
+            "show": false
+          }
+        ]
+      }
     }
   }
 }

@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "v13D",
   "position": {
-    "x": 1440,
+    "x": 1158,
     "y": 200,
-    "z": 11000,
+    "z": 15000,
     "height": 130,
-    "width": 450,
+    "width": 356,
     "tabOrder": 11000
   },
   "visual": {
@@ -95,7 +95,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Days with a spike'"
+                  "Value": "'Days with a high price'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Number of days with at least one high-price half-hour.'"
                 }
               }
             }

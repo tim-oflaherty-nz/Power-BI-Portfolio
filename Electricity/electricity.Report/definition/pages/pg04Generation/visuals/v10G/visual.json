@@ -6,7 +6,7 @@
     "y": 200,
     "z": 8000,
     "height": 130,
-    "width": 450,
+    "width": 607,
     "tabOrder": 8000
   },
   "visual": {
@@ -96,6 +96,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Generation (GWh)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Total generation in GWh, batteries left out.'"
                 }
               }
             }

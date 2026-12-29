@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 710,
-    "z": 14000,
+    "z": 13000,
     "height": 350,
-    "width": 607,
-    "tabOrder": 14000
+    "width": 1077,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "scatterChart",
@@ -117,7 +117,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Each month: renewable share (across) and national price (up)'"
+                  "Value": "'Each month, all fuels: renewable share (across) and national price (up)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scatter chart. One dot for each month, with renewable share across and national price up. The Fuel slicer doesn''t change it.'"
                 }
               }
             }

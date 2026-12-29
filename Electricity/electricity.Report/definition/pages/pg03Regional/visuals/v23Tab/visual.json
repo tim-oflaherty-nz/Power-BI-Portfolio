@@ -65,20 +65,6 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "National Average, Same Dates"
-                }
-              },
-              "queryRef": "_Measures.National Average, Same Dates",
-              "nativeQueryRef": "National Average, Same Dates"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
                   "Property": "Difference from National %"
                 }
               },
@@ -98,20 +84,6 @@
               },
               "queryRef": "_Measures.Highest Node Price",
               "nativeQueryRef": "Highest Node Price"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Price Days"
-                }
-              },
-              "queryRef": "_Measures.Price Days",
-              "nativeQueryRef": "Price Days"
             }
           ]
         }
@@ -177,7 +149,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Nodes, against the national average for the same dates'"
+                  "Value": "'Nodes priced on at least 90% of days, against the national average for the same dates'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. Nodes from furthest above the national average to furthest below, with region, average price, percentage difference and highest price.'"
                 }
               }
             }
@@ -186,5 +171,58 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f90PercentOfDays",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Priced Most Days"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "_",
+              "Entity": "_Measures",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 0,
+                  "Left": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "_"
+                        }
+                      },
+                      "Property": "Priced Most Days"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "1L"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
   }
 }

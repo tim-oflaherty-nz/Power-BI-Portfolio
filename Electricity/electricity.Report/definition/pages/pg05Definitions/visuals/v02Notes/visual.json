@@ -37,7 +37,7 @@
                     }
                   },
                   {
-                    "value": "Until 31 October 2022, final prices were worked out after the event. From 1 November 2022 they come from real-time dispatch prices. Treat comparisons across that date with care, spikes most of all. The Pricing method slicer keeps the two apart.",
+                    "value": "Until 31 October 2022, final prices were worked out after the event. From 1 November 2022 they come from real-time dispatch prices. Treat comparisons across that date with care, high prices most of all. The Pricing method slicer keeps the two apart.",
                     "textStyle": {
                       "fontSize": "14pt"
                     }

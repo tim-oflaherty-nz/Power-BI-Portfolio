@@ -1,0 +1,2 @@
+VAR AllDays = CALCULATE ( [Price Days], REMOVEFILTERS ( Nodes ) )
+RETURN IF ( [Price Days] >= 0.9 * AllDays, 1 )

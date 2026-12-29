@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "v13B",
   "position": {
-    "x": 1440,
+    "x": 1283,
     "y": 200,
-    "z": 11000,
+    "z": 10000,
     "height": 130,
-    "width": 450,
-    "tabOrder": 11000
+    "width": 607,
+    "tabOrder": 10000
   },
   "visual": {
     "visualType": "card",
@@ -96,6 +96,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Battery discharge (GWh, not in generation)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Energy released by batteries in GWh. It isn''t counted in generation.'"
                 }
               }
             }

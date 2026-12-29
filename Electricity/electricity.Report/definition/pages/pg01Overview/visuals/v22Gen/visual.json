@@ -7,7 +7,7 @@
     "z": 12000,
     "height": 350,
     "width": 763,
-    "tabOrder": 12000
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "columnChart",
@@ -501,8 +501,26 @@
             },
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Title Generation by Year"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Generation by fuel and year (GWh)'"
+                  "Value": "'Stacked column chart. Generation for each year split by fuel, in GWh. The latest year may be a part year.'"
                 }
               }
             }

@@ -1,0 +1,2 @@
+VAR Y = YEAR ( MAX ( Prices[Date] ) )
+RETURN CALCULATE ( [Average Price], 'Date'[Year] = Y )

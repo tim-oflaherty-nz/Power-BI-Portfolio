@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "v24Mx",
   "position": {
-    "x": 1283,
+    "x": 1127,
     "y": 710,
-    "z": 16000,
+    "z": 14000,
     "height": 350,
-    "width": 607,
-    "tabOrder": 16000
+    "width": 763,
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -99,6 +99,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Share of generation by year'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. Each fuel''s share of generation for each year.'"
                 }
               }
             }

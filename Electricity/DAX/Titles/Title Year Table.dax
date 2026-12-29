@@ -1,0 +1,1 @@
+"Year by year (high price: " & FORMAT ( [Threshold], "\$#,0" ) & " or more per MWh)"

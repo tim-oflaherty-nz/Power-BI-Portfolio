@@ -4,10 +4,10 @@
   "position": {
     "x": 30,
     "y": 710,
-    "z": 14000,
+    "z": 10000,
     "height": 350,
     "width": 763,
-    "tabOrder": 14000
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -46,7 +46,8 @@
                 }
               },
               "queryRef": "_Measures.Generation Share",
-              "nativeQueryRef": "Generation Share"
+              "nativeQueryRef": "Generation Share",
+              "displayName": "All half-hours"
             },
             {
               "field": {
@@ -60,7 +61,8 @@
                 }
               },
               "queryRef": "_Measures.Generation Share in Spikes",
-              "nativeQueryRef": "Generation Share in Spikes"
+              "nativeQueryRef": "Generation Share in Spikes",
+              "displayName": "High-price half-hours"
             }
           ]
         }
@@ -151,7 +153,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of generation: all half-hours against spikes'"
+                  "Value": "'Share of generation: all half-hours against high-price ones'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. Each fuel''s share of generation in all half-hours, beside its share in high-price half-hours.'"
                 }
               }
             }

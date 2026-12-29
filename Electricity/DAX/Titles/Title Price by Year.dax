@@ -1,0 +1,6 @@
+VAR LastDay = [Latest Price Date]
+VAR Shown = MAX ( Prices[Date] )
+RETURN
+    "Average price by year ($ per MWh"
+        & IF ( Shown = LastDay && LastDay < DATE ( YEAR ( LastDay ), 12, 31 ), ", " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+        & ")"

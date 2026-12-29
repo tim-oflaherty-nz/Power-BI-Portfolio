@@ -1,0 +1,6 @@
+VAR LastDay = [Latest Generation Date]
+VAR QuarterEnd = EOMONTH ( DATE ( YEAR ( LastDay ), QUARTER ( LastDay ) * 3, 1 ), 0 )
+RETURN
+    "Generation by fuel and quarter (GWh"
+        & IF ( MAX ( Generation[Date] ) = LastDay && LastDay < QuarterEnd, ", Q" & QUARTER ( LastDay ) & " " & YEAR ( LastDay ) & " only to " & FORMAT ( LastDay, "d mmm" ) )
+        & ")"

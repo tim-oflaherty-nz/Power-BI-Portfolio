@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "v12C",
   "position": {
-    "x": 970,
+    "x": 782,
     "y": 200,
-    "z": 10000,
+    "z": 14000,
     "height": 130,
-    "width": 450,
+    "width": 356,
     "tabOrder": 10000
   },
   "visual": {
@@ -96,6 +96,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Share of cost for a constant user'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Share of the total bill that falls in high-price half-hours, for a user drawing the same power all the time.'"
                 }
               }
             }
