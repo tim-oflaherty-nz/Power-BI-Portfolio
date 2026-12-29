@@ -3,9 +3,9 @@
   "name": "v24BalMonth",
   "position": {
     "x": 30,
-    "y": 500,
+    "y": 600,
     "z": 10000,
-    "height": 540,
+    "height": 460,
     "width": 1233,
     "tabOrder": 10000
   },
@@ -23,11 +23,11 @@
                       "Entity": "Date"
                     }
                   },
-                  "Property": "Year Month"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Date.Year Month",
-              "nativeQueryRef": "Year Month",
+              "queryRef": "Date.Date",
+              "nativeQueryRef": "Date",
               "active": true
             }
           ]
@@ -72,6 +72,26 @@
             "metadata": "_Measures.Trade Balance"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -89,6 +109,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Balance by month'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart. Exports less imports for each month since January 2015. Columns below zero are deficits.'"
                 }
               }
             }

@@ -90,6 +90,19 @@
             "metadata": "_Measures.Freight Gap %"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -107,6 +120,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Freight and insurance gap by chapter (CIF less VFD, share of VFD)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. Freight and insurance as a percentage of the customs value for each import chapter, highest first.'"
                 }
               }
             }

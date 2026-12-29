@@ -3,11 +3,11 @@
   "name": "v22BarExp",
   "position": {
     "x": 30,
-    "y": 700,
-    "z": 16000,
-    "height": 340,
+    "y": 715,
+    "z": 17000,
+    "height": 345,
     "width": 920,
-    "tabOrder": 16000
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -90,6 +90,19 @@
             "metadata": "_Measures.Exports Top 10 (chapter)"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -107,6 +120,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Top 10 export chapters, selected period'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. The ten largest export chapters in the selected period, largest first.'"
                 }
               }
             }

@@ -122,6 +122,19 @@
             "metadata": "_Measures.Imports Value"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -139,6 +152,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Exports and imports by country'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. Exports and imports for each of the four countries.'"
                 }
               }
             }

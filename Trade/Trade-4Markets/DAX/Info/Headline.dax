@@ -1,0 +1,22 @@
+VAR Latest = [Latest Data Month]
+VAR Y = YEAR ( Latest )
+VAR X = [Total Exports FOB YTD]
+VAR I = [Imports Value YTD]
+VAR XC = ROUND ( [FOB YTD YoY %], 3 )
+VAR IC = ROUND ( [Imports YTD YoY %], 3 )
+VAR FuelNow = CALCULATE ( [Fuel Share of Imports], 'Date'[Year] = Y )
+VAR FuelThen = CALCULATE ( [Fuel Share of Imports], 'Date'[Year] = 2021 )
+VAR Period = IF ( MONTH ( Latest ) = 1, "January ", "January to " & FORMAT ( Latest, "mmmm" ) & " " ) & Y
+VAR ExportsText =
+    IF ( X >= 1000000000, FORMAT ( X / 1000000000, "$#,0.0" ) & "bn", FORMAT ( X / 1000000, "$#,0.0" ) & "m" )
+        & IF ( NOT ISBLANK ( XC ), IF ( XC >= 0, ", up ", ", down " ) & FORMAT ( ABS ( XC ), "0.0%" ) )
+VAR ImportsText =
+    IF ( I >= 1000000000, FORMAT ( I / 1000000000, "$#,0.0" ) & "bn", FORMAT ( I / 1000000, "$#,0.0" ) & "m" )
+        & IF ( NOT ISBLANK ( IC ), IF ( IC >= 0, ", up ", ", down " ) & FORMAT ( ABS ( IC ), "0.0%" ) )
+RETURN
+    Period & ": exports " & ExportsText & "; imports " & ImportsText & "."
+        & IF (
+            NOT ISFILTERED ( HS[Chapter] ) && FuelNow > 0 && FuelThen > 0,
+            " Fuel was " & FORMAT ( FuelNow, "0%" ) & " of imports, against " & FORMAT ( FuelThen, "0%" )
+                & " in 2021, the Marsden Point refinery's last full year."
+        )

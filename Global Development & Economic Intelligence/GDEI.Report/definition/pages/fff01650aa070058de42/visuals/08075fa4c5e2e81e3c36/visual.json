@@ -288,6 +288,19 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scatter chart. Each bubble is an economy: GDP per person across, life expectancy up, sized by population. A dotted line shows the life expectancy typical for each income. Richer economies tend to have longer lives.'"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "drillFilterOtherVisuals": true

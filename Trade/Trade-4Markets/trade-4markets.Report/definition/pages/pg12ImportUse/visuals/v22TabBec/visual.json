@@ -6,7 +6,7 @@
     "y": 720,
     "z": 15000,
     "height": 340,
-    "width": 920,
+    "width": 607,
     "tabOrder": 15000
   },
   "visual": {
@@ -41,7 +41,8 @@
                 }
               },
               "queryRef": "_Measures.Imports Window Value",
-              "nativeQueryRef": "Imports Window Value"
+              "nativeQueryRef": "Imports",
+              "displayName": "Imports"
             },
             {
               "field": {
@@ -55,7 +56,8 @@
                 }
               },
               "queryRef": "_Measures.Imports Share of Window",
-              "nativeQueryRef": "Imports Share of Window"
+              "nativeQueryRef": "Share",
+              "displayName": "Share"
             },
             {
               "field": {
@@ -69,7 +71,8 @@
                 }
               },
               "queryRef": "_Measures.Imports Change %",
-              "nativeQueryRef": "Imports Change %"
+              "nativeQueryRef": "Change",
+              "displayName": "Change"
             }
           ]
         }
@@ -108,6 +111,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'BEC codes'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. Imports by BEC code: value, share and change.'"
                 }
               }
             }

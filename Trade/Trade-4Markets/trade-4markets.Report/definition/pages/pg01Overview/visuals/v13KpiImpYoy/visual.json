@@ -3,11 +3,11 @@
   "name": "v13KpiImpYoy",
   "position": {
     "x": 970,
-    "y": 200,
-    "z": 11000,
+    "y": 270,
+    "z": 12000,
     "height": 140,
     "width": 293,
-    "tabOrder": 11000
+    "tabOrder": 12000
   },
   "visual": {
     "visualType": "card",
@@ -63,6 +63,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Imports, change on last year to date'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Percentage change in imports, year to date against the same months of the year before.'"
                 }
               }
             }

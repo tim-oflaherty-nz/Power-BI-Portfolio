@@ -1,0 +1,4 @@
+DIVIDE (
+    CALCULATE ( [Imports Value], KEEPFILTERS ( HS[Chapter Code] = "27" ) ),
+    [Imports Value]
+)

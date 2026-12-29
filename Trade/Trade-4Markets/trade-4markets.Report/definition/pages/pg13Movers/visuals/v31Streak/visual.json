@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "v33Volatility",
+  "name": "v31Streak",
   "position": {
-    "x": 1440,
-    "y": 760,
-    "z": 15000,
-    "height": 280,
-    "width": 450,
-    "tabOrder": 15000
+    "x": 657,
+    "y": 640,
+    "z": 11000,
+    "height": 420,
+    "width": 607,
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "tableEx",
@@ -37,11 +37,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Exports Monthly CV"
+                  "Property": "Exports Growth Streak"
                 }
               },
-              "queryRef": "_Measures.Exports Monthly CV",
-              "nativeQueryRef": "Exports Monthly CV"
+              "queryRef": "_Measures.Exports Growth Streak",
+              "nativeQueryRef": "Exports",
+              "displayName": "Exports"
             },
             {
               "field": {
@@ -51,11 +52,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Imports Monthly CV"
+                  "Property": "Imports Growth Streak"
                 }
               },
-              "queryRef": "_Measures.Imports Monthly CV",
-              "nativeQueryRef": "Imports Monthly CV"
+              "queryRef": "_Measures.Imports Growth Streak",
+              "nativeQueryRef": "Imports",
+              "displayName": "Imports"
             }
           ]
         }
@@ -70,7 +72,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Exports Monthly CV"
+                "Property": "Exports Growth Streak"
               }
             },
             "direction": "Descending"
@@ -80,6 +82,19 @@
       }
     },
     "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "columnWidth": [
         {
           "properties": {
@@ -106,7 +121,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Exports Monthly CV"
+            "metadata": "_Measures.Exports Growth Streak"
           }
         },
         {
@@ -120,7 +135,7 @@
             }
           },
           "selector": {
-            "metadata": "_Measures.Imports Monthly CV"
+            "metadata": "_Measures.Imports Growth Streak"
           }
         }
       ]
@@ -139,7 +154,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Volatility: variation in monthly value'"
+                  "Value": "'Years of consecutive growth, to last full year'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. Number of full years in a row that each chapter has grown, for exports and imports.'"
                 }
               }
             }

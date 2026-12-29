@@ -54,7 +54,7 @@
                     }
                   },
                   {
-                    "value": "Period (1, 2, 5 or 10 years) and Window set the dates used on these pages: Overview (the two top 10 charts), Rankings, Balance, Price and freight, and Import use. The report opens on 1 year and rolling 12 months. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.",
+                    "value": "Period (1, 2, 5 or 10 years) and Window set the dates used on these pages: Overview (the two top 10 charts), Rankings (the smallest chapters), Movers, Balance, Price and freight, and Import use. The report opens on 1 year, rolling 12 months and a minimum base of $1 million. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.",
                     "textStyle": {
                       "fontSize": "11pt"
                     }
@@ -106,6 +106,23 @@
                   },
                   {
                     "value": "The change columns on the Products and Countries pages compare the latest year chosen with the year before. If that is the part year, it is compared with the same months of the year before.",
+                    "textStyle": {
+                      "fontSize": "11pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Fuel - ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "HS chapter 27. The Marsden Point oil refinery stopped refining on 31 March 2022 (Ministry of Business, Innovation and Employment), so crude oil imports all but stopped and refined products replaced them.",
                     "textStyle": {
                       "fontSize": "11pt"
                     }

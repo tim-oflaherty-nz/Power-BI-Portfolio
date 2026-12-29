@@ -90,6 +90,75 @@ table _Measures
 		displayFolder: Info
 		lineageTag: 5a26a26c-cd2c-5d85-8ca9-133f8b3ffe23
 
+	/// Imports of crude oil, HS heading 2709
+	measure 'Crude Oil Imports' = CALCULATE ( [Imports Value], KEEPFILTERS ( HS[Heading Code] = "2709" ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Fuel
+		lineageTag: 04935c30-6817-5c8a-ada0-b55538030bf1
+
+	/// Imports of petrol, diesel, jet fuel and other refined oil products, HS heading 2710
+	measure 'Refined Oil Imports' = CALCULATE ( [Imports Value], KEEPFILTERS ( HS[Heading Code] = "2710" ) )
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Fuel
+		lineageTag: c02730ae-9537-5238-93b4-4988524048cb
+
+	/// Imports in HS chapter 27 other than crude and refined oil, such as coal, gas and bitumen
+	measure 'Other Fuel Imports' =
+			CALCULATE (
+			    [Imports Value],
+			    KEEPFILTERS ( HS[Chapter Code] = "27" ),
+			    KEEPFILTERS ( NOT HS[Heading Code] IN { "2709", "2710" } )
+			)
+		formatString: \$#,0;-\$#,0;\$0
+		displayFolder: Fuel
+		lineageTag: 6560edaa-6ee8-59f6-bf9f-809a0d8512bb
+
+	/// Mineral fuel (HS chapter 27) as a share of imports
+	measure 'Fuel Share of Imports' =
+			DIVIDE (
+			    CALCULATE ( [Imports Value], KEEPFILTERS ( HS[Chapter Code] = "27" ) ),
+			    [Imports Value]
+			)
+		formatString: 0.0%
+		displayFolder: Fuel
+		lineageTag: f8734c7c-1542-5aa2-bbbc-059f91267c0b
+
+	/// Title of the fuel chart. Names the part year
+	measure 'Fuel Chart Title' =
+			VAR Latest = [Latest Data Month]
+			RETURN
+			    "Fuel imports by year"
+			        & IF ( MONTH ( Latest ) < 12, " (" & YEAR ( Latest ) & " to " & FORMAT ( Latest, "mmmm" ) & " only)" )
+		displayFolder: Fuel
+		lineageTag: e1e57956-14b4-520d-9d10-b306513f33cc
+
+	/// One-sentence finding for the Overview page: year to date exports and imports, and the share of fuel in imports. The fuel part is left out when a chapter is chosen.
+	measure Headline =
+			VAR Latest = [Latest Data Month]
+			VAR Y = YEAR ( Latest )
+			VAR X = [Total Exports FOB YTD]
+			VAR I = [Imports Value YTD]
+			VAR XC = ROUND ( [FOB YTD YoY %], 3 )
+			VAR IC = ROUND ( [Imports YTD YoY %], 3 )
+			VAR FuelNow = CALCULATE ( [Fuel Share of Imports], 'Date'[Year] = Y )
+			VAR FuelThen = CALCULATE ( [Fuel Share of Imports], 'Date'[Year] = 2021 )
+			VAR Period = IF ( MONTH ( Latest ) = 1, "January ", "January to " & FORMAT ( Latest, "mmmm" ) & " " ) & Y
+			VAR ExportsText =
+			    IF ( X >= 1000000000, FORMAT ( X / 1000000000, "$#,0.0" ) & "bn", FORMAT ( X / 1000000, "$#,0.0" ) & "m" )
+			        & IF ( NOT ISBLANK ( XC ), IF ( XC >= 0, ", up ", ", down " ) & FORMAT ( ABS ( XC ), "0.0%" ) )
+			VAR ImportsText =
+			    IF ( I >= 1000000000, FORMAT ( I / 1000000000, "$#,0.0" ) & "bn", FORMAT ( I / 1000000, "$#,0.0" ) & "m" )
+			        & IF ( NOT ISBLANK ( IC ), IF ( IC >= 0, ", up ", ", down " ) & FORMAT ( ABS ( IC ), "0.0%" ) )
+			RETURN
+			    Period & ": exports " & ExportsText & "; imports " & ImportsText & "."
+			        & IF (
+			            NOT ISFILTERED ( HS[Chapter] ) && FuelNow > 0 && FuelThen > 0,
+			            " Fuel was " & FORMAT ( FuelNow, "0%" ) & " of imports, against " & FORMAT ( FuelThen, "0%" )
+			                & " in 2021, the Marsden Point refinery's last full year."
+			        )
+		displayFolder: Info
+		lineageTag: 4b0125c2-8ff9-51d3-8363-7d1be62419af
+
 	/// Re-exports as a share of exports, from 1 January to the latest month in the selection
 	measure 'Re-export Share % YTD' = CALCULATE ( [Re-export Share %], DATESYTD ( 'Date'[Date] ) )
 		formatString: 0.0%

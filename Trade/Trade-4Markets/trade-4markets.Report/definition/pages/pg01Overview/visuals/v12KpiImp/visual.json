@@ -3,11 +3,11 @@
   "name": "v12KpiImp",
   "position": {
     "x": 657,
-    "y": 200,
-    "z": 10000,
+    "y": 270,
+    "z": 11000,
     "height": 140,
     "width": 293,
-    "tabOrder": 10000
+    "tabOrder": 11000
   },
   "visual": {
     "visualType": "card",
@@ -63,6 +63,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Imports, year to date'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Imports for the year to date.'"
                 }
               }
             }

@@ -3,11 +3,11 @@
   "name": "v14KpiBal",
   "position": {
     "x": 1283,
-    "y": 200,
-    "z": 12000,
+    "y": 270,
+    "z": 13000,
     "height": 140,
     "width": 293,
-    "tabOrder": 12000
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "card",
@@ -63,6 +63,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Trade balance, year to date'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Exports less imports for the year to date. A negative figure is a deficit.'"
                 }
               }
             }

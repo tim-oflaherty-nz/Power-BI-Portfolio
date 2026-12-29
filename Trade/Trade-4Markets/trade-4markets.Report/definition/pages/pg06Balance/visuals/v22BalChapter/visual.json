@@ -5,7 +5,7 @@
     "x": 30,
     "y": 200,
     "z": 8000,
-    "height": 280,
+    "height": 380,
     "width": 920,
     "tabOrder": 8000
   },
@@ -61,7 +61,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Balance Window Value"
+                "Property": "Balance Top and Bottom 5 (chapter)"
               }
             },
             "direction": "Descending"
@@ -90,6 +90,19 @@
             "metadata": "_Measures.Balance Top and Bottom 5 (chapter)"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -107,6 +120,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Balance by chapter: largest surpluses and deficits'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. Chapters with the largest surpluses and deficits in the selected period.'"
                 }
               }
             }

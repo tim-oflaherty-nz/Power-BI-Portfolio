@@ -1,0 +1,5 @@
+CALCULATE (
+    [Imports Value],
+    KEEPFILTERS ( HS[Chapter Code] = "27" ),
+    KEEPFILTERS ( NOT HS[Heading Code] IN { "2709", "2710" } )
+)

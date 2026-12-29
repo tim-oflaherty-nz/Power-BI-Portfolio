@@ -3,11 +3,11 @@
   "name": "v15KpiRe",
   "position": {
     "x": 1597,
-    "y": 200,
-    "z": 13000,
+    "y": 270,
+    "z": 14000,
     "height": 140,
     "width": 293,
-    "tabOrder": 13000
+    "tabOrder": 14000
   },
   "visual": {
     "visualType": "card",
@@ -63,6 +63,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Re-exports, share of exports, year to date'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Re-exports as a share of exports for the year to date.'"
                 }
               }
             }

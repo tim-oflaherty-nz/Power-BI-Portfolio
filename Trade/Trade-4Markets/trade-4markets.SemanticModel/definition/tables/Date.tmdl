@@ -4,6 +4,7 @@ table Date
 
 	column Date
 		isUnique
+		formatString: mmm yyyy
 		lineageTag: ecb7e89d-78a3-5e64-8c41-db5fa1645375
 		isNameInferred
 		sourceColumn: [Date]
@@ -61,4 +62,3 @@ table Date
 				    "Year Month", FORMAT ( [Date], "mmm yyyy" ),
 				    "Year Month Key", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
 				)
-

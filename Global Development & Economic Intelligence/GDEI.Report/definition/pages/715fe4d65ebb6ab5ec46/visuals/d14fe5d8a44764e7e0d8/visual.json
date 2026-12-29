@@ -193,6 +193,19 @@
             }
           }
         }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. One row for each country: value, change on the year before, rank among all economies and latest year with data.'"
+                }
+              }
+            }
+          }
+        }
       ]
     }
   }

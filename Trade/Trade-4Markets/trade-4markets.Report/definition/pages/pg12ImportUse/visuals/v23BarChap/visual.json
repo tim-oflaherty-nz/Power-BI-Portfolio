@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "v23BarChap",
   "position": {
-    "x": 970,
+    "x": 657,
     "y": 720,
     "z": 16000,
     "height": 340,
-    "width": 920,
+    "width": 607,
     "tabOrder": 16000
   },
   "visual": {
@@ -90,6 +90,19 @@
             "metadata": "_Measures.Imports Top 10 (chapter)"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -106,7 +119,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10 import chapters in the categories selected'"
+                  "Value": "'Top 10 import chapters, categories selected'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. The ten largest import chapters in the categories chosen.'"
                 }
               }
             }

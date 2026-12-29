@@ -1,19 +1,19 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "v21TopImp",
+  "name": "v33Volatility",
   "position": {
-    "x": 970,
-    "y": 200,
-    "z": 9000,
-    "height": 260,
-    "width": 920,
-    "tabOrder": 9000
+    "x": 1283,
+    "y": 640,
+    "z": 12000,
+    "height": 420,
+    "width": 607,
+    "tabOrder": 12000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -27,26 +27,7 @@
                 }
               },
               "queryRef": "HS.Chapter",
-              "nativeQueryRef": "Chapter",
-              "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Imports Top 5 (chapter)"
-                }
-              },
-              "queryRef": "_Measures.Imports Top 5 (chapter)",
-              "nativeQueryRef": "Imports Top 5 (chapter)"
+              "nativeQueryRef": "Chapter"
             },
             {
               "field": {
@@ -56,11 +37,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Imports Bottom 5 (chapter)"
+                  "Property": "Exports Monthly CV"
                 }
               },
-              "queryRef": "_Measures.Imports Bottom 5 (chapter)",
-              "nativeQueryRef": "Imports Bottom 5 (chapter)"
+              "queryRef": "_Measures.Exports Monthly CV",
+              "nativeQueryRef": "Exports",
+              "displayName": "Exports"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Imports Monthly CV"
+                }
+              },
+              "queryRef": "_Measures.Imports Monthly CV",
+              "nativeQueryRef": "Imports",
+              "displayName": "Imports"
             }
           ]
         }
@@ -75,7 +72,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Imports Window Value"
+                "Property": "Exports Monthly CV"
               }
             },
             "direction": "Descending"
@@ -85,41 +82,60 @@
       }
     },
     "objects": {
-      "dataPoint": [
+      "total": [
         {
           "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#25455F'"
-                    }
-                  }
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "300D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Measures.Imports Top 5 (chapter)"
+            "metadata": "HS.Chapter"
           }
         },
         {
           "properties": {
-            "fill": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#A8863F'"
-                    }
-                  }
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "105D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "_Measures.Imports Bottom 5 (chapter)"
+            "metadata": "_Measures.Exports Monthly CV"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "105D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Imports Monthly CV"
           }
         }
       ]
@@ -138,7 +154,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 5 and bottom 5 import chapters, selected period'"
+                  "Value": "'Volatility: variation in monthly value'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. How much each chapter''s monthly value varies, for exports and imports. Higher is more volatile.'"
                 }
               }
             }

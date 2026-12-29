@@ -1,0 +1,4 @@
+VAR Latest = [Latest Data Month]
+RETURN
+    "Fuel imports by year"
+        & IF ( MONTH ( Latest ) < 12, " (" & YEAR ( Latest ) & " to " & FORMAT ( Latest, "mmmm" ) & " only)" )

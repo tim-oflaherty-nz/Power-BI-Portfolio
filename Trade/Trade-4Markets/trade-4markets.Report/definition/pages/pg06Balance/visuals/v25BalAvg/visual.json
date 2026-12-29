@@ -3,9 +3,9 @@
   "name": "v25BalAvg",
   "position": {
     "x": 1283,
-    "y": 500,
+    "y": 600,
     "z": 11000,
-    "height": 540,
+    "height": 460,
     "width": 607,
     "tabOrder": 11000
   },
@@ -89,6 +89,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Average balance by calendar month, full years'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart. Average balance for each month of the year, over full years.'"
                 }
               }
             }

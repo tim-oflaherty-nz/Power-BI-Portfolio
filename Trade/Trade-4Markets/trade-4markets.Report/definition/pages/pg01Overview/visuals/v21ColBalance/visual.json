@@ -3,11 +3,11 @@
   "name": "v21ColBalance",
   "position": {
     "x": 1283,
-    "y": 360,
-    "z": 15000,
-    "height": 320,
+    "y": 430,
+    "z": 16000,
+    "height": 265,
     "width": 607,
-    "tabOrder": 15000
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "clusteredColumnChart",
@@ -23,11 +23,11 @@
                       "Entity": "Date"
                     }
                   },
-                  "Property": "Year Month"
+                  "Property": "Date"
                 }
               },
-              "queryRef": "Date.Year Month",
-              "nativeQueryRef": "Year Month",
+              "queryRef": "Date.Date",
+              "nativeQueryRef": "Date",
               "active": true
             }
           ]
@@ -72,6 +72,26 @@
             "metadata": "_Measures.Trade Balance"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "axisType": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scalar'"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -89,6 +109,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Monthly trade balance'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Column chart. Exports less imports for each month since January 2015. Columns below zero are deficits.'"
                 }
               }
             }

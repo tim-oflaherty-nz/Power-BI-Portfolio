@@ -8,13 +8,14 @@ It runs from the sample data in this repository and one small file that a script
 
 | Page | What it shows |
 |---|---|
-| Overview | Year to date exports, imports, balance and re-exports, monthly trend, top 10 chapters |
-| Rankings | Chapters and countries ranked by value over 1, 2, 5 or 10 years, top and bottom five, biggest movers, streaks, volatility |
+| Overview | A one-sentence finding, year to date exports, imports, balance and re-exports, monthly trend, top 10 chapters |
+| Rankings | Top 10 export and import chapters in each year, and the five smallest chapters |
+| Movers | Chapters with the biggest changes, change against size, years of growth in a row, and volatility |
 | Products | Chapter to HS10 item with share and yearly change |
 | Countries | Trade with each of the four markets |
 | Balance | Trade balance by chapter and month, change over the selected period |
 | Price and freight | Unit values, price and volume effects, CIF against VFD freight gap by chapter |
-| Import use | Imports as capital, intermediate and consumption goods, using BEC |
+| Import use | Imports as capital, intermediate and consumption goods, using BEC, and fuel imports split into crude and refined oil |
 | Seasonality | Each month's share of its year, seasonal index, peak months, October to December imports |
 | Detail | HS10 lines by month and country |
 | Definitions and notes | Definitions, scope and caveats |
@@ -26,8 +27,12 @@ The all-countries report adds Partners, Concentration and Sectors and hub pages,
 - **Period** (1, 2, 5 or 10 years) and **Window** (rolling 12 months or calendar years) set the dates used for rankings and changes. Calendar years leaves out the part year; the Overview year to date measures cover it.
 - **Import basis** switches imports, balance and total trade between CIF and VFD. Exports are always FOB.
 - **Min base** hides a percentage change when the comparison value is below the chosen amount.
-- The report opens on 1 year, rolling 12 months, CIF and no minimum, and the slicers show those choices.
+- The report opens on 1 year, rolling 12 months, CIF and a $1 million minimum base, and the slicers show those choices.
 - **Year** (Products and Countries) picks the years to add up. The change columns always compare the latest year chosen with the year before, and the table title says which. A part year is compared with the same months of the year before.
+
+## Fuel
+
+Fuel (HS chapter 27) went from 18% of imports from these four markets in 2021 to 53% in 2023. New Zealand's only oil refinery, Marsden Point, [stopped refining on 31 March 2022](https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-publications-and-technical-papers/energy-in-new-zealand/energy-in-new-zealand-2023/oil). Since then the country has bought refined fuel, much of it from Singapore, instead of crude oil. World prices also moved over the period, so the refinery doesn't explain all of the change in value.
 
 ## Import use (BEC)
 

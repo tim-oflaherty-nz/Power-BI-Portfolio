@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "v32RankYear",
+  "name": "v20RankExp",
   "position": {
-    "x": 970,
-    "y": 760,
-    "z": 14000,
-    "height": 280,
-    "width": 450,
-    "tabOrder": 14000
+    "x": 30,
+    "y": 200,
+    "z": 7000,
+    "height": 540,
+    "width": 920,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "pivotTable",
@@ -71,6 +71,58 @@
         }
       }
     },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "400D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "HS.Chapter"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "39D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Measures.Exports Top 10 Rank in Year"
+          }
+        }
+      ],
+      "subTotals": [
+        {
+          "properties": {
+            "rowSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "columnSubtotals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "visualContainerObjects": {
       "title": [
         {
@@ -85,7 +137,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Export chapters in the top 10, by year (rank)'"
+                  "Value": "'Export chapters in the top 10, by year (1 is the largest)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Table. Rank of each export chapter in each year it was in the top 10. Rank 1 is the largest.'"
                 }
               }
             }

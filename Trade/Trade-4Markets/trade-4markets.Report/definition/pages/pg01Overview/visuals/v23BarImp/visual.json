@@ -3,11 +3,11 @@
   "name": "v23BarImp",
   "position": {
     "x": 970,
-    "y": 700,
-    "z": 17000,
-    "height": 340,
+    "y": 715,
+    "z": 18000,
+    "height": 345,
     "width": 920,
-    "tabOrder": 17000
+    "tabOrder": 18000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -90,6 +90,19 @@
             "metadata": "_Measures.Imports Top 10 (chapter)"
           }
         }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "12D"
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -107,6 +120,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Top 10 import chapters, selected period'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bar chart. The ten largest import chapters in the selected period, largest first.'"
                 }
               }
             }

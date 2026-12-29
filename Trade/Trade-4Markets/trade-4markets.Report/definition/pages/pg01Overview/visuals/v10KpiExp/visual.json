@@ -3,11 +3,11 @@
   "name": "v10KpiExp",
   "position": {
     "x": 30,
-    "y": 200,
-    "z": 8000,
+    "y": 270,
+    "z": 9000,
     "height": 140,
     "width": 293,
-    "tabOrder": 8000
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "card",
@@ -63,6 +63,19 @@
               "expr": {
                 "Literal": {
                   "Value": "'Exports FOB, year to date'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Card. Exports for the year to date.'"
                 }
               }
             }
