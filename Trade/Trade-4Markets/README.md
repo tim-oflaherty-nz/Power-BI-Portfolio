@@ -10,9 +10,9 @@ It runs from the sample data in this repository and one small file that a script
 |---|---|
 | Overview | Year to date exports, imports, balance and re-exports, monthly trend, top 10 chapters |
 | Rankings | Chapters and countries ranked by value over 1, 2, 5 or 10 years, top and bottom five, biggest movers, streaks, volatility |
-| Products | Chapter to HS10 item with share and change |
+| Products | Chapter to HS10 item with share and yearly change |
 | Countries | Trade with each of the four markets |
-| Balance | Trade balance by chapter and month, change over the selected years |
+| Balance | Trade balance by chapter and month, change over the selected period |
 | Price and freight | Unit values, price and volume effects, CIF against VFD freight gap by chapter |
 | Import use | Imports as capital, intermediate and consumption goods, using BEC |
 | Seasonality | Each month's share of its year, seasonal index, peak months, October to December imports |
@@ -26,6 +26,8 @@ The all-countries report adds Partners, Concentration and Sectors and hub pages,
 - **Period** (1, 2, 5 or 10 years) and **Window** (rolling 12 months or calendar years) set the dates used for rankings and changes. Calendar years leaves out the part year; the Overview year to date measures cover it.
 - **Import basis** switches imports, balance and total trade between CIF and VFD. Exports are always FOB.
 - **Min base** hides a percentage change when the comparison value is below the chosen amount.
+- The report opens on 1 year, rolling 12 months, CIF and no minimum, and the slicers show those choices.
+- **Year** (Products and Countries) picks the years to add up. The change columns always compare the latest year chosen with the year before, and the table title says which. A part year is compared with the same months of the year before.
 
 ## Import use (BEC)
 

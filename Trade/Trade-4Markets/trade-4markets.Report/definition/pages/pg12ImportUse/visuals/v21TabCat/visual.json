@@ -117,7 +117,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'End use categories: selected years'"
+                  "Value": "'End use categories: selected period'"
                 }
               }
             }

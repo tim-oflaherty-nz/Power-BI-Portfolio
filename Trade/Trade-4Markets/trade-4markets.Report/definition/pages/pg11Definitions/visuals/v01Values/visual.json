@@ -200,23 +200,6 @@
               {
                 "textRuns": [
                   {
-                    "value": "HHI - ",
-                    "textStyle": {
-                      "fontSize": "11pt",
-                      "fontWeight": "bold"
-                    }
-                  },
-                  {
-                    "value": "Herfindahl-Hirschman index: the sum of squared country shares times 10,000. Higher means more concentrated.",
-                    "textStyle": {
-                      "fontSize": "11pt"
-                    }
-                  }
-                ]
-              },
-              {
-                "textRuns": [
-                  {
                     "value": "Seasonal heatmaps - ",
                     "textStyle": {
                       "fontSize": "11pt",

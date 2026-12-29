@@ -1,1 +1,4 @@
-DIVIDE ( [Trade Balance] - [Trade Balance PY], ABS ( [Trade Balance PY] ) )
+VAR Y = MAX ( 'Date'[Year] )
+VAR ThisYear = CALCULATE ( [Trade Balance], KEEPFILTERS ( 'Date'[Year] = Y ) )
+VAR YearBefore = CALCULATE ( [Trade Balance PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )

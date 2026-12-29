@@ -106,7 +106,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10 export chapters, selected years'"
+                  "Value": "'Top 10 export chapters, selected period'"
                 }
               }
             }

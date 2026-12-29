@@ -102,22 +102,8 @@
                 }
               },
               "queryRef": "_Measures.Latest Available Year",
-              "nativeQueryRef": "Latest Year",
-              "displayName": "Latest Year"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Latest Available Value"
-                }
-              },
-              "queryRef": "_Measures.Latest Available Value",
-              "nativeQueryRef": "Latest Available Value"
+              "nativeQueryRef": "Latest year with data",
+              "displayName": "Latest year with data"
             }
           ]
         }
@@ -181,6 +167,33 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Comparison Table Title"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

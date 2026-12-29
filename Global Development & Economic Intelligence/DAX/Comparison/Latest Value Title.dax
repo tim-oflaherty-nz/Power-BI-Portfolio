@@ -1,0 +1,5 @@
+-- Bar chart title that names the last year it looks at.
+-- The bars show each country's most recent figure up to that year, so later data on the line chart is left out.
+-- Format: Text
+Latest Value Title =
+"Latest figure, up to " & MAX(DimYear[Year])

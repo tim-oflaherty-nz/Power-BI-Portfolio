@@ -57,7 +57,7 @@
                     }
                   },
                   {
-                    "value": "A straight line fitted between life expectancy and the log of GDP per capita, across every economy with both figures (195 in 2024). The slicers don't move the line, except Year.",
+                    "value": "A straight line fitted between life expectancy and the log of GDP per capita, across every economy with both figures (195 in 2024). It is the dotted line on the scatter chart. The slicers don't move it, except Year.",
                     "textStyle": {
                       "fontFamily": "Calibri",
                       "fontSize": "12pt"

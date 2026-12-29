@@ -1,0 +1,8 @@
+VAR Y = MAX ( 'Date'[Year] )
+VAR Latest = [Latest Data Month]
+RETURN
+    IF (
+        Y = YEAR ( Latest ) && MONTH ( Latest ) < 12,
+        "change compares January to " & FORMAT ( Latest, "mmmm" ) & " " & Y & " with the same months of " & Y - 1,
+        "change compares " & Y & " with " & Y - 1
+    )

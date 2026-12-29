@@ -3,9 +3,9 @@
   "name": "v00DataNote",
   "position": {
     "x": 1150,
-    "y": 15,
+    "y": 4,
     "z": 2000,
-    "height": 60,
+    "height": 86,
     "width": 740,
     "tabOrder": 2000
   },
@@ -54,6 +54,19 @@
               "expr": {
                 "Literal": {
                   "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "wordWrap": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

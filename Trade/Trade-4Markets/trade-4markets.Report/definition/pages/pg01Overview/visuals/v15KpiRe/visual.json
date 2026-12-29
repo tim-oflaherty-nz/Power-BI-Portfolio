@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Re-export Share %"
+                  "Property": "Re-export Share % YTD"
                 }
               },
-              "queryRef": "_Measures.Re-export Share %",
-              "nativeQueryRef": "Re-export Share %"
+              "queryRef": "_Measures.Re-export Share % YTD",
+              "nativeQueryRef": "Re-export Share % YTD"
             }
           ]
         }
@@ -62,7 +62,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Re-exports, share of exports'"
+                  "Value": "'Re-exports, share of exports, year to date'"
                 }
               }
             }

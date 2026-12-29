@@ -87,8 +87,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'GDP per Capita (PPP $)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GDP per Capita Card Title"
                 }
               }
             }

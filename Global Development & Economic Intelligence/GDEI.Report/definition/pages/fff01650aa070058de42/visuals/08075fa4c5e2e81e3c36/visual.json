@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimCountry"
+                      "Entity": "Scatter Points"
                     }
                   },
-                  "Property": "CountryName"
+                  "Property": "Label"
                 }
               },
-              "queryRef": "DimCountry.CountryName",
-              "nativeQueryRef": "CountryName",
+              "queryRef": "Scatter Points.Label",
+              "nativeQueryRef": "Label",
               "active": true
             }
           ]
@@ -39,14 +39,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "DimCountry"
+                      "Entity": "Scatter Points"
                     }
                   },
-                  "Property": "Region"
+                  "Property": "Group"
                 }
               },
-              "queryRef": "DimCountry.Region",
-              "nativeQueryRef": "Region"
+              "queryRef": "Scatter Points.Group",
+              "nativeQueryRef": "Group"
             }
           ]
         },
@@ -60,11 +60,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Population"
+                  "Property": "Scatter Population"
                 }
               },
-              "queryRef": "_Measures.Population",
-              "nativeQueryRef": "Population"
+              "queryRef": "_Measures.Scatter Population",
+              "nativeQueryRef": "Population",
+              "displayName": "Population"
             }
           ]
         },
@@ -78,11 +79,27 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Years vs Expected"
+                  "Property": "Scatter Point Name"
                 }
               },
-              "queryRef": "_Measures.Years vs Expected",
-              "nativeQueryRef": "Years vs Expected"
+              "queryRef": "_Measures.Scatter Point Name",
+              "nativeQueryRef": "Economy",
+              "displayName": "Economy"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Scatter Years vs Expected"
+                }
+              },
+              "queryRef": "_Measures.Scatter Years vs Expected",
+              "nativeQueryRef": "Years above or below typical",
+              "displayName": "Years above or below typical"
             }
           ]
         },
@@ -96,12 +113,13 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "GDP per capita"
+                  "Property": "Scatter Income"
                 }
               },
-              "queryRef": "_Measures.GDP per capita",
+              "queryRef": "_Measures.Scatter Income",
               "nativeQueryRef": "GDP per capita",
-              "active": true
+              "active": true,
+              "displayName": "GDP per capita"
             }
           ]
         },
@@ -115,11 +133,12 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Life Expectancy"
+                  "Property": "Scatter Life Expectancy"
                 }
               },
-              "queryRef": "_Measures.Life Expectancy",
-              "nativeQueryRef": "Life Expectancy"
+              "queryRef": "_Measures.Scatter Life Expectancy",
+              "nativeQueryRef": "Life expectancy",
+              "displayName": "Life expectancy"
             }
           ]
         }
@@ -178,6 +197,69 @@
             }
           }
         }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#0F1923'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "scopeId": {
+                  "Comparison": {
+                    "ComparisonKind": 0,
+                    "Left": {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Entity": "Scatter Points"
+                          }
+                        },
+                        "Property": "Group"
+                      }
+                    },
+                    "Right": {
+                      "Literal": {
+                        "Value": "'Typical for income'"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     "visualContainerObjects": {
@@ -187,7 +269,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Income and Life Expectancy by Country'"
+                  "Value": "'Income and life expectancy by country (dotted line: typical for income)'"
                 }
               }
             }
@@ -209,93 +291,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "9e7b8bbe633d31999ca8",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimCountry"
-              }
-            },
-            "Property": "CountryName"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "67cb36e446deed36dcca",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "DimCountry"
-              }
-            },
-            "Property": "Region"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "5a7d6c1ce4810d098622",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Population"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "dec761e0e32ea7980009",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Years vs Expected"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "71c62465d4749a088661",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "GDP per capita"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "6afd27ada300e4d2cda0",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "_Measures"
-              }
-            },
-            "Property": "Life Expectancy"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

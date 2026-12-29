@@ -1,0 +1,31 @@
+-- One-sentence finding for the Global overview: world and New Zealand GDP per capita for the selected year, the change on the year before, and New Zealand's rank.
+-- Region and income slicers don't change it.
+-- Format: Text
+Overview Headline =
+VAR Y = SELECTEDVALUE(DimYear[Year])
+VAR Income = "NY.GDP.PCAP.PP.KD"
+VAR WorldNow = CALCULATE([World Value], DimIndicator[IndicatorCode] = Income)
+VAR WorldBefore =
+    CALCULATE([World Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimYear), DimYear[Year] = Y - 1)
+VAR NZNow =
+    CALCULATE([Indicator Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR NZBefore =
+    CALCULATE([Previous Year Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR NZRank =
+    CALCULATE([Global Rank], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR WorldChange = ROUND(DIVIDE(WorldNow - WorldBefore, WorldBefore), 3)
+VAR NZChange = ROUND(DIVIDE(NZNow - NZBefore, NZBefore), 3)
+VAR WorldMove =
+    SWITCH(TRUE(), WorldChange > 0, "rose " & FORMAT(WorldChange, "0.0%") & " to ", WorldChange < 0, "fell " & FORMAT(-WorldChange, "0.0%") & " to ", "held at ")
+VAR NZMove =
+    SWITCH(TRUE(), NZChange > 0, "rose " & FORMAT(NZChange, "0.0%") & " to ", NZChange < 0, "fell " & FORMAT(-NZChange, "0.0%") & " to ", "held at ")
+VAR WorldText =
+    IF(ISBLANK(WorldBefore), "World income per person was ", "World income per person " & WorldMove) & FORMAT(WorldNow, "$#,0") & " in " & Y & "."
+VAR NZText =
+    IF(ISBLANK(NZBefore), " New Zealand's was ", " New Zealand's " & NZMove) & FORMAT(NZNow, "$#,0") & ", ranking " & NZRank & " among all economies."
+RETURN
+IF(
+    ISBLANK(Y) || ISBLANK(WorldNow),
+    "Select one year.",
+    WorldText & IF(NOT ISBLANK(NZNow), NZText)
+)

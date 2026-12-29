@@ -94,8 +94,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'GDP growth (%)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "GDP Growth Card Title"
                 }
               }
             }

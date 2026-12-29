@@ -1,1 +1,4 @@
-DIVIDE ( [Total Exports FOB] - [Total Exports FOB PY], ABS ( [Total Exports FOB PY] ) )
+VAR Y = MAX ( 'Date'[Year] )
+VAR ThisYear = CALCULATE ( [Total Exports FOB], KEEPFILTERS ( 'Date'[Year] = Y ) )
+VAR YearBefore = CALCULATE ( [Total Exports FOB PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )

@@ -140,8 +140,20 @@
           "properties": {
             "text": {
               "expr": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Latest Value Title"
+                }
+              }
+            },
+            "show": {
+              "expr": {
                 "Literal": {
-                  "Value": "'Latest Available Value'"
+                  "Value": "true"
                 }
               }
             }

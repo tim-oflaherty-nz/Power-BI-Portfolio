@@ -1,0 +1,7 @@
+-- Years vs Expected for the economy under the pointer on the scatter chart.
+-- Blank for the points that draw the line.
+-- Format: 0.0
+Scatter Years vs Expected =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+RETURN
+CALCULATE([Years vs Expected], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode])))

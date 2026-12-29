@@ -1,0 +1,70 @@
+/// One row for each economy, plus 80 rows that draw the line on the Growth versus Wellbeing scatter chart. Not related to the other tables: the Scatter measures match it to DimCountry by code.
+table 'Scatter Points'
+	lineageTag: 1e96d9d4-8119-5361-9140-8ac5bf5bef02
+
+	/// World Bank country code, or line-00 to line-79 for the points that draw the line
+	column 'Point Key'
+		isHidden
+		lineageTag: 8cbda245-0c76-5b70-9d8c-75486c9b5f37
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Point Key]
+
+	column 'Point Name'
+		lineageTag: 4aae784d-052c-52dd-870c-a2c84b5bd3d2
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Point Name]
+
+	/// Text shown beside the bubble. Filled only for a few large or unusual economies, to keep the chart readable
+	column Label
+		lineageTag: b42dd94d-f726-5ee9-8c38-c23aae22b32e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Label]
+
+		relatedColumnDetails
+			groupByColumn: 'Point Key'
+
+	/// Region of the economy, or Typical for income for the line
+	column Group
+		lineageTag: 4a08695a-ab2d-50cb-8225-f517d0611df6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Group]
+
+	/// Income at which the line is drawn. Blank for economies
+	column 'Line Income'
+		isHidden
+		lineageTag: 4579e46c-3aff-54d1-8f78-7d8418305b76
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Line Income]
+
+	partition 'Scatter Points' = calculated
+		mode: import
+		source =
+				UNION(
+				    SELECTCOLUMNS(
+				        FILTER(DimCountry, NOT DimCountry[IsAggregate]),
+				        "Point Key", DimCountry[CountryCode],
+				        "Point Name", DimCountry[CountryName],
+				        "Label",
+				            IF(
+				                DimCountry[CountryCode] IN { "CHN", "IND", "USA", "IDN", "NZL", "BRA", "RUS", "NGA", "ZAF", "SGP", "SLB", "LBN", "GUY", "TCD" },
+				                DimCountry[CountryName],
+				                " "
+				            ),
+				        "Group", DimCountry[Region],
+				        "Line Income", BLANK()
+				    ),
+				    SELECTCOLUMNS(
+				        GENERATESERIES(0, 79),
+				        "Point Key", "line-" & FORMAT([Value], "00"),
+				        "Point Name", "Typical for income",
+				        "Label", " ",
+				        "Group", "Typical for income",
+				        "Line Income", 400 * EXP([Value] * 0.08)
+				    )
+				)
+

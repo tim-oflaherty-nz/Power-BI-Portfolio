@@ -1,0 +1,6 @@
+-- Card title that shows the year of the GDP per capita figure, because the latest year differs between indicators.
+-- Format: Text
+GDP per Capita Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.PCAP.PP.KD")
+RETURN
+IF(ISBLANK(LatestYear), "GDP per capita", "GDP per capita (PPP $, " & LatestYear & ")")

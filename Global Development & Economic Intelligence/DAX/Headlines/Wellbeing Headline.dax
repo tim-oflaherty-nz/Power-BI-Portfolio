@@ -1,0 +1,17 @@
+-- Answer to the question in the page heading for the selected year, with New Zealand and Indonesia as examples.
+-- Says so when the year has no life expectancy data. Region and income slicers don't change it.
+-- Format: Text
+Wellbeing Headline =
+VAR Y = SELECTEDVALUE(DimYear[Year])
+VAR Linked = [Variation Explained]
+VAR NZGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL"), 1)
+VAR IDGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "IDN"), 1)
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Y), "Select one year.",
+    ISBLANK(Linked), "There is no life expectancy data for " & Y & ". Choose an earlier year.",
+    "Broadly, yes: in " & Y & ", " & FORMAT(Linked, "0%") & " of the variation in life expectancy was linked to income. Life expectancy in New Zealand was "
+        & FORMAT(ABS(NZGap), "0.0") & " years " & IF(NZGap >= 0, "above", "below") & " what income suggests. Indonesia's was "
+        & FORMAT(ABS(IDGap), "0.0") & " years " & IF(IDGap >= 0, "above", "below") & "."
+)

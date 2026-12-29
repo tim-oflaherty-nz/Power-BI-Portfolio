@@ -406,6 +406,223 @@ table _Measures
 		displayFolder: Profile
 		lineageTag: af431241-0b47-4fcc-ab3f-df743a7559f0
 
+	/// One-sentence finding for the Global overview: world and New Zealand GDP per capita for the selected year, the change on the year before, and New Zealand's rank. Region and income slicers don't change it.
+	measure 'Overview Headline' = ```
+			
+			VAR Y = SELECTEDVALUE(DimYear[Year])
+			VAR Income = "NY.GDP.PCAP.PP.KD"
+			VAR WorldNow = CALCULATE([World Value], DimIndicator[IndicatorCode] = Income)
+			VAR WorldBefore =
+			    CALCULATE([World Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimYear), DimYear[Year] = Y - 1)
+			VAR NZNow =
+			    CALCULATE([Indicator Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+			VAR NZBefore =
+			    CALCULATE([Previous Year Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+			VAR NZRank =
+			    CALCULATE([Global Rank], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+			VAR WorldChange = ROUND(DIVIDE(WorldNow - WorldBefore, WorldBefore), 3)
+			VAR NZChange = ROUND(DIVIDE(NZNow - NZBefore, NZBefore), 3)
+			VAR WorldMove =
+			    SWITCH(TRUE(), WorldChange > 0, "rose " & FORMAT(WorldChange, "0.0%") & " to ", WorldChange < 0, "fell " & FORMAT(-WorldChange, "0.0%") & " to ", "held at ")
+			VAR NZMove =
+			    SWITCH(TRUE(), NZChange > 0, "rose " & FORMAT(NZChange, "0.0%") & " to ", NZChange < 0, "fell " & FORMAT(-NZChange, "0.0%") & " to ", "held at ")
+			VAR WorldText =
+			    IF(ISBLANK(WorldBefore), "World income per person was ", "World income per person " & WorldMove) & FORMAT(WorldNow, "$#,0") & " in " & Y & "."
+			VAR NZText =
+			    IF(ISBLANK(NZBefore), " New Zealand's was ", " New Zealand's " & NZMove) & FORMAT(NZNow, "$#,0") & ", ranking " & NZRank & " among all economies."
+			RETURN
+			IF(
+			    ISBLANK(Y) || ISBLANK(WorldNow),
+			    "Select one year.",
+			    WorldText & IF(NOT ISBLANK(NZNow), NZText)
+			)
+			
+			```
+		displayFolder: Headlines
+		lineageTag: 255d399a-8c72-5415-bdb9-1adcff238988
+
+	/// Answer to the question in the page heading for the selected year, with New Zealand and Indonesia as examples. Says so when the year has no life expectancy data. Region and income slicers don't change it.
+	measure 'Wellbeing Headline' = ```
+			
+			VAR Y = SELECTEDVALUE(DimYear[Year])
+			VAR Linked = [Variation Explained]
+			VAR NZGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL"), 1)
+			VAR IDGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "IDN"), 1)
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(Y), "Select one year.",
+			    ISBLANK(Linked), "There is no life expectancy data for " & Y & ". Choose an earlier year.",
+			    "Broadly, yes: in " & Y & ", " & FORMAT(Linked, "0%") & " of the variation in life expectancy was linked to income. Life expectancy in New Zealand was "
+			        & FORMAT(ABS(NZGap), "0.0") & " years " & IF(NZGap >= 0, "above", "below") & " what income suggests. Indonesia's was "
+			        & FORMAT(ABS(IDGap), "0.0") & " years " & IF(IDGap >= 0, "above", "below") & "."
+			)
+			
+			```
+		displayFolder: Headlines
+		lineageTag: c5e6632e-4cdc-5a63-9a40-936083ce0bca
+
+	/// Bar chart title that names the last year it looks at. The bars show each country's most recent figure up to that year, so later data on the line chart is left out.
+	measure 'Latest Value Title' = ```
+			
+			"Latest figure, up to " & MAX(DimYear[Year])
+			
+			```
+		displayFolder: Comparison
+		lineageTag: 31e27faa-a715-550c-9d1f-f9cd68239fc9
+
+	/// Table title made from the selected indicator and year.
+	measure 'Comparison Table Title' = ```
+			
+			VAR IndicatorName = SELECTEDVALUE(DimIndicator[ShortName])
+			VAR Y = SELECTEDVALUE(DimYear[Year])
+			RETURN
+			IF(
+			    ISBLANK(IndicatorName) || ISBLANK(Y),
+			    "Select one indicator and one year",
+			    IndicatorName & " in " & Y
+			)
+			
+			```
+		displayFolder: Comparison
+		lineageTag: 3927407b-0021-5175-a4be-e01ead88d1f4
+
+	/// Card title that shows the year of the population figure, because the latest year differs between indicators.
+	measure 'Population Card Title' = ```
+			
+			VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "SP.POP.TOTL")
+			RETURN
+			IF(ISBLANK(LatestYear), "Population", "Population (" & LatestYear & ")")
+			
+			```
+		displayFolder: Profile
+		lineageTag: cc4f342b-99c9-56d0-98fe-4bb3f9cdb663
+
+	/// Card title that shows the year of the GDP per capita figure, because the latest year differs between indicators.
+	measure 'GDP per Capita Card Title' = ```
+			
+			VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.PCAP.PP.KD")
+			RETURN
+			IF(ISBLANK(LatestYear), "GDP per capita", "GDP per capita (PPP $, " & LatestYear & ")")
+			
+			```
+		displayFolder: Profile
+		lineageTag: 0a279bb5-d866-5889-80d4-4c00df56a4bb
+
+	/// Card title that shows the year of the GDP growth figure, because the latest year differs between indicators.
+	measure 'GDP Growth Card Title' = ```
+			
+			VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.MKTP.KD.ZG")
+			RETURN
+			IF(ISBLANK(LatestYear), "GDP growth", "GDP growth (%, " & LatestYear & ")")
+			
+			```
+		displayFolder: Profile
+		lineageTag: 771fbe60-8f80-57b2-8b65-2a8835d3eaea
+
+	/// Card title that shows the year of the life expectancy figure, because the latest year differs between indicators.
+	measure 'Life Expectancy Card Title' = ```
+			
+			VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "SP.DYN.LE00.IN")
+			RETURN
+			IF(ISBLANK(LatestYear), "Life expectancy", "Life expectancy (years, " & LatestYear & ")")
+			
+			```
+		displayFolder: Profile
+		lineageTag: b35e1b6a-8a5c-5c92-8370-b691302e3af1
+
+	/// Horizontal position on the scatter chart. For an economy, its GDP per capita. For the points that draw the line, an income between the lowest and highest in the selected year.
+	measure 'Scatter Income' = ```
+			
+			VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+			VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+			VAR Incomes =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+			            "@X", [GDP per Capita],
+			            "@Y", [Life Expectancy]
+			        ),
+			        [@X] > 0 && NOT ISBLANK([@Y])
+			    )
+			RETURN
+			IF(
+			    ISBLANK(LineIncome),
+			    CALCULATE([GDP per Capita], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+			    IF(LineIncome >= MINX(Incomes, [@X]) && LineIncome <= MAXX(Incomes, [@X]), LineIncome)
+			)
+			
+			```
+		formatString: #,0
+		displayFolder: Wellbeing
+		lineageTag: 45a782f2-9e7e-51d6-9482-f3d84233a2a1
+
+	/// Vertical position on the scatter chart. For an economy, its life expectancy. For the points that draw the line, the life expectancy typical at that income, from the same fit as Expected Life Expectancy. Slicers for region and income group don't move the line.
+	measure 'Scatter Life Expectancy' = ```
+			
+			VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+			VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+			VAR Points =
+			    FILTER(
+			        ADDCOLUMNS(
+			            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+			            "@X", [GDP per Capita],
+			            "@Y", [Life Expectancy]
+			        ),
+			        [@X] > 0 && NOT ISBLANK([@Y])
+			    )
+			RETURN
+			IF(
+			    ISBLANK(LineIncome),
+			    CALCULATE([Life Expectancy], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+			    IF(
+			        COUNTROWS(Points) > 2,
+			        MAXX(LINESTX(Points, [@Y], LN([@X])), [Intercept] + [Slope1] * LN(LineIncome))
+			    )
+			)
+			
+			```
+		formatString: 0.0
+		displayFolder: Wellbeing
+		lineageTag: d3f9a72b-63f1-5e61-a27c-fb04816290b1
+
+	/// Bubble size on the scatter chart. For an economy, its population. The points that draw the line get the smallest size.
+	measure 'Scatter Population' = ```
+			
+			VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+			RETURN
+			IF(
+			    ISBLANK(SELECTEDVALUE('Scatter Points'[Line Income])),
+			    CALCULATE([Population], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+			    1
+			)
+			
+			```
+		formatString: #,0
+		displayFolder: Wellbeing
+		lineageTag: 86d5ee90-a180-540d-9ba9-9c580ad98997
+
+	/// Years vs Expected for the economy under the pointer on the scatter chart. Blank for the points that draw the line.
+	measure 'Scatter Years vs Expected' = ```
+			
+			VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+			RETURN
+			CALCULATE([Years vs Expected], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode])))
+			
+			```
+		formatString: 0.0
+		displayFolder: Wellbeing
+		lineageTag: 4d659ce5-e70f-5b09-b069-f43f01f4ea7d
+
+	/// Name of the economy under the pointer on the scatter chart. Needed because only some economies are labelled.
+	measure 'Scatter Point Name' = ```
+			
+			SELECTEDVALUE('Scatter Points'[Point Name])
+			
+			```
+		displayFolder: Wellbeing
+		lineageTag: 78de5aa4-b39b-56de-b167-d5f158969348
+
 	partition _Measures = m
 		mode: import
 		source =

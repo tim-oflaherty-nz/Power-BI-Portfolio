@@ -1,0 +1,6 @@
+-- Card title that shows the year of the population figure, because the latest year differs between indicators.
+-- Format: Text
+Population Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "SP.POP.TOTL")
+RETURN
+IF(ISBLANK(LatestYear), "Population", "Population (" & LatestYear & ")")

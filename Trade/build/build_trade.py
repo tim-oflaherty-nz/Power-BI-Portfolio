@@ -98,9 +98,9 @@ M("Data Note", """
             CALCULATE ( MIN ( Exports[MonthDate] ), Exports[Status] = "Provisional", REMOVEFILTERS () )
         )
     RETURN
-        "Data to " & FORMAT ( Latest, "mmmm yyyy" )
-            & IF ( NOT ISBLANK ( Prov ), ". " & FORMAT ( Prov, "mmmm yyyy" ) & " onward is provisional.", "." )
-            & " Values NZD. Exports FOB, imports " & [Sel Import Basis] & ". @@SCOPE@@"
+        "@@SCOPE@@ Data to " & FORMAT ( Latest, "mmmm yyyy" )
+            & IF ( NOT ISBLANK ( Prov ), ", provisional from " & FORMAT ( Prov, "mmmm yyyy" ) )
+            & ". Values in NZD: exports FOB, imports " & [Sel Import Basis] & "."
     """, None, "Info")
 M("Countries Count", "DISTINCTCOUNT ( Country[Country] )", INT, "Info")
 
@@ -145,7 +145,12 @@ TIME = [
 ]
 for key, base, py, yoy, ytd, pyytd, ytdyoy, roll in TIME:
     M(py, "CALCULATE ( %s, SAMEPERIODLASTYEAR ( 'Date'[Date] ) )" % base, MONEY, "Time")
-    M(yoy, "DIVIDE ( %s - [%s], ABS ( [%s] ) )" % (base, py, py), CHG, "Time")
+    M(yoy, """
+        VAR Y = MAX ( 'Date'[Year] )
+        VAR ThisYear = CALCULATE ( %s, KEEPFILTERS ( 'Date'[Year] = Y ) )
+        VAR YearBefore = CALCULATE ( [%s], KEEPFILTERS ( 'Date'[Year] = Y ) )
+        RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )""" % (base, py), CHG, "Time",
+      "Change on the year before, for the latest year in the selection. A part year is compared with the same months of the year before.")
     M(ytd, "CALCULATE ( %s, DATESYTD ( 'Date'[Date] ) )" % base, MONEY, "Time")
     M(pyytd, """
         VAR Latest = [Latest Data Month]
@@ -155,6 +160,21 @@ for key, base, py, yoy, ytd, pyytd, ytdyoy, roll in TIME:
       MONEY, "Time", "Prior-year YTD, capped at the latest month with data so a part year compares like for like")
     M(ytdyoy, "DIVIDE ( [%s] - [%s], ABS ( [%s] ) )" % (ytd, pyytd, pyytd), CHG, "Time")
     M(roll, "CALCULATE ( %s, DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )" % base, MONEY, "Time")
+
+M("Re-export Share % YTD", "CALCULATE ( [Re-export Share %], DATESYTD ( 'Date'[Date] ) )", PCT, "Time",
+  "Re-exports as a share of exports, from 1 January to the latest month in the selection")
+
+M("YoY Note", """
+    VAR Y = MAX ( 'Date'[Year] )
+    VAR Latest = [Latest Data Month]
+    RETURN
+        IF (
+            Y = YEAR ( Latest ) && MONTH ( Latest ) < 12,
+            "change compares January to " & FORMAT ( Latest, "mmmm" ) & " " & Y & " with the same months of " & Y - 1,
+            "change compares " & Y & " with " & Y - 1
+        )""", None, "Info", "Says which years the yearly change measures compare, for use in titles")
+M("Country Table Title", '"Country summary: " & [YoY Note]', None, "Info", "Title of the Country summary table")
+M("Product Table Title", '"Chapter > heading > subheading > item: " & [YoY Note]', None, "Info", "Title of the HS hierarchy table")
 
 # ---- window measures: value over N years, latest 12 months, comparison 12 months, change ----
 METRICS = [  # key, base, positive-only for bottom ranks
@@ -874,7 +894,7 @@ def measures_tmdl():
 def build_model(sm_dir, scope):
     D = os.path.join(sm_dir, "definition")
     T = os.path.join(D, "tables")
-    scope_text = "Scope: all countries." if scope == "all" else "Scope: Singapore, Indonesia, Malaysia and Viet Nam only."
+    scope_text = "All countries." if scope == "all" else "Singapore, Indonesia, Malaysia and Viet Nam only."
     write(os.path.join(D, "database.tmdl"), "database\n\tcompatibilityLevel: 1606\n")
     write(os.path.join(D, "cultures", "en-NZ.tmdl"), "cultureInfo en-NZ\n")
     write(os.path.join(D, "model.tmdl"), """model Model
@@ -935,7 +955,7 @@ ref cultureInfo en-NZ
 
 
 def write_dax_files(root, scope):
-    scope_text = "Scope: all countries." if scope == "all" else "Scope: Singapore, Indonesia, Malaysia and Viet Nam only."
+    scope_text = "All countries." if scope == "all" else "Singapore, Indonesia, Malaysia and Viet Nam only."
     for name, expr, fmt, folder, desc in MEASURES:
         write(os.path.join(root, "DAX", folder, name + ".dax"), expr.replace("@@SCOPE@@", scope_text) + "\n")
 
@@ -969,10 +989,12 @@ def f_meas(prop):
 
 
 def proj(spec, active=None):
-    """spec: 'Entity.Prop' for a column, or 'm:Name' for a measure"""
+    """spec: 'Entity.Prop' for a column, 'm:Name' for a measure, or 'm:Name|Heading' to show another heading"""
     if spec.startswith("m:"):
-        n = spec[2:]
-        p = {"field": f_meas(n), "queryRef": "_Measures." + n, "nativeQueryRef": n}
+        n, _, heading = spec[2:].partition("|")
+        p = {"field": f_meas(n), "queryRef": "_Measures." + n, "nativeQueryRef": heading or n}
+        if heading:
+            p["displayName"] = heading
     else:
         e, n = spec.split(".", 1)
         p = {"field": f_col(e, n), "queryRef": "%s.%s" % (e, n), "nativeQueryRef": n}
@@ -1002,6 +1024,9 @@ class Page:
 
 
 def title_obj(text):
+    """A title that starts with 'm:' takes its text from that measure"""
+    if text.startswith("m:"):
+        return {"title": [{"properties": {"show": lit("true"), "text": {"expr": f_meas(text[2:])}}}]}
     return {"title": [{"properties": {"show": lit("true"), "text": lit("'%s'" % text.replace("'", "''"))}}]}
 
 
@@ -1033,12 +1058,20 @@ def card(title, measure):
     return base_visual("card", qs, title, obj)
 
 
-def slicer(title, spec, single=False, search=False):
+def slicer(title, spec, single=False, search=False, default=None):
     qs = {"Values": {"projections": [proj(spec, True)]}}
     sel = {"selectAllCheckboxEnabled": lit("false" if single else "true")}
     if single:
-        sel["singleSelect"] = lit("true")
+        sel["strictSingleSelect"] = lit("true")
     obj = {"data": [{"properties": {"mode": lit("'Dropdown'")}}], "selection": [{"properties": sel}]}
+    if default:
+        # Show the choice the measures fall back to, so the slicer never says All when it isn't
+        ent, prop = spec.split(".", 1)
+        obj["general"] = [{"properties": {"filter": {"filter": {
+            "Version": 2, "From": [{"Name": "d", "Entity": ent, "Type": 0}],
+            "Where": [{"Condition": {"In": {
+                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": prop}}],
+                "Values": [[{"Literal": {"Value": "'%s'" % default}}]]}}}]}}}}]
     return base_visual("slicer", qs, title, obj)
 
 
@@ -1067,7 +1100,7 @@ def table(title, cols, sort=None, totals=True):
     if cols[0].startswith("HS."):
         for c in cols[1:]:
             if c.startswith("m:"):
-                w.append({"properties": {"value": lit("105D")}, "selector": {"metadata": "_Measures." + c[2:]}})
+                w.append({"properties": {"value": lit("105D")}, "selector": {"metadata": "_Measures." + c[2:].split("|")[0]}})
     if w:
         obj = dict(obj or {}, columnWidth=w)
     return base_visual("tableEx", qs, title, obj, sort)
@@ -1080,7 +1113,7 @@ def matrix(title, rows, columns, vals, sort=None, row_active_first_only=False):
         qs["Columns"] = {"projections": [proj(c, True) for c in columns]}
     widths = [{"properties": {"value": lit("330D")}, "selector": {"metadata": rows[0]}}]
     for v in vals:
-        widths.append({"properties": {"value": lit("125D")}, "selector": {"metadata": "_Measures." + v[2:]}})
+        widths.append({"properties": {"value": lit("125D")}, "selector": {"metadata": "_Measures." + v[2:].split("|")[0]}})
     return base_visual("pivotTable", qs, title, None if columns else {"columnWidth": widths}, sort)
 
 
@@ -1108,6 +1141,7 @@ def textbox(paras):
     return {"visualType": "textbox", "objects": {"general": [{"properties": {"paragraphs": ps}}]}}
 
 
+DEFAULTS = {"Window": "Rolling 12 months", "Period": "1 year", "Basis": "CIF", "MinBase": "No minimum"}  # the same as the measures' defaults
 SLICERS = {
     "Window": ("Window", "Window Basis.Basis", True, "Window"),
     "Period": ("Period", "Period.Label", True, "Period"),
@@ -1145,13 +1179,13 @@ def new_page(pid, name, title, slicers):
     pg = Page(pid, name)
     pg.add("v00Title", 30, 15, 1100, 60, textbox([(None, title, 20)]))
     pg.visuals[-1]["visual"]["objects"]["general"][0]["properties"]["paragraphs"][0]["textRuns"][0]["textStyle"]["fontWeight"] = "bold"
-    pg.add("v00DataNote", 1150, 15, 740, 60, base_visual("card", {"Values": {"projections": [proj("m:Data Note")]}}, "",
-           {"categoryLabels": [{"properties": {"show": lit("false")}}], "labels": [{"properties": {"fontSize": lit("11D")}}]}))
+    pg.add("v00DataNote", 1150, 4, 740, 86, base_visual("card", {"Values": {"projections": [proj("m:Data Note")]}}, "",
+           {"categoryLabels": [{"properties": {"show": lit("false")}}], "labels": [{"properties": {"fontSize": lit("11D")}}], "wordWrap": [{"properties": {"show": lit("true")}}]}))
     n = len(slicers)
     sw = int((WIDTH - (6 - 1) * GAP) / 6)
     for i, k in enumerate(slicers):
         t, spec, single, grp = SLICERS[k]
-        pg.add("v01Slicer%s" % k, LEFT + i * (sw + GAP), 90, sw, 90, slicer(t, spec, single), sync_extra(grp))
+        pg.add("v01Slicer%s" % k, LEFT + i * (sw + GAP), 90, sw, 90, slicer(t, spec, single, default=DEFAULTS.get(k)), sync_extra(grp))
     return pg
 
 
@@ -1170,7 +1204,7 @@ def layout(pg, rows):
 def pages_for(scope):
     ALL = scope == "all"
     pages = []
-    TTL = "NZ merchandise trade"
+    TTL = "NZ merchandise trade" if ALL else "NZ trade with four ASEAN markets"
 
     # ---------- Overview ----------
     pg = new_page("pg01Overview", "Overview", TTL + ": overview", ["Window", "Period", "Basis", "Chapter", "Country"] if ALL else ["Window", "Period", "Basis", "Chapter", "Country"])
@@ -1180,13 +1214,13 @@ def pages_for(scope):
                (2, "v12KpiImp", card("Imports, year to date", "Imports Value YTD")),
                (2, "v13KpiImpYoy", card("Imports, change on last year to date", "Imports YTD YoY %")),
                (2, "v14KpiBal", card("Trade balance, year to date", "Trade Balance YTD")),
-               (2, "v15KpiRe", card("Re-exports, share of exports", "Re-export Share %"))]),
+               (2, "v15KpiRe", card("Re-exports, share of exports, year to date", "Re-export Share % YTD"))]),
         (320, [(8, "v20LineMonthly", chart("lineChart", "Monthly exports (FOB) and imports", "Date.Year Month",
                                           ["m:Total Exports FOB", "m:Imports Value"], colors={"m:Total Exports FOB": NAVY, "m:Imports Value": GOLD})),
                (4, "v21ColBalance", chart("clusteredColumnChart", "Monthly trade balance", "Date.Year Month", ["m:Trade Balance"], colors={"m:Trade Balance": NAVY}))]),
-        (340, [(6, "v22BarExp", chart("clusteredBarChart", "Top 10 export chapters, selected years", "HS.Chapter", ["m:Exports Top 10 (chapter)"],
+        (340, [(6, "v22BarExp", chart("clusteredBarChart", "Top 10 export chapters, selected period", "HS.Chapter", ["m:Exports Top 10 (chapter)"],
                                       sort=("m:Exports Top 10 (chapter)", "Descending"), colors={"m:Exports Top 10 (chapter)": NAVY})),
-               (6, "v23BarImp", chart("clusteredBarChart", "Top 10 import chapters, selected years", "HS.Chapter", ["m:Imports Top 10 (chapter)"],
+               (6, "v23BarImp", chart("clusteredBarChart", "Top 10 import chapters, selected period", "HS.Chapter", ["m:Imports Top 10 (chapter)"],
                                       sort=("m:Imports Top 10 (chapter)", "Descending"), colors={"m:Imports Top 10 (chapter)": GOLD}))]),
     ])
     pages.append(pg)
@@ -1201,15 +1235,15 @@ def pages_for(scope):
         r3.append((3, "v33Volatility", table("Volatility: variation in monthly value", ["HS.Chapter", "m:Exports Monthly CV", "m:Imports Monthly CV"],
                                               sort=("m:Exports Monthly CV", "Descending"))))
     layout(pg, [
-        (260, [(6, "v20TopExp", chart("clusteredBarChart", "Top 5 and bottom 5 export chapters, selected years", "HS.Chapter",
+        (260, [(6, "v20TopExp", chart("clusteredBarChart", "Top 5 and bottom 5 export chapters, selected period", "HS.Chapter",
                                       ["m:Exports Top 5 (chapter)", "m:Exports Bottom 5 (chapter)"], sort=("m:Exports Window Value", "Descending"),
                                       colors={"m:Exports Top 5 (chapter)": NAVY, "m:Exports Bottom 5 (chapter)": GOLD})),
-               (6, "v21TopImp", chart("clusteredBarChart", "Top 5 and bottom 5 import chapters, selected years", "HS.Chapter",
+               (6, "v21TopImp", chart("clusteredBarChart", "Top 5 and bottom 5 import chapters, selected period", "HS.Chapter",
                                       ["m:Imports Top 5 (chapter)", "m:Imports Bottom 5 (chapter)"], sort=("m:Imports Window Value", "Descending"),
                                       colors={"m:Imports Top 5 (chapter)": NAVY, "m:Imports Bottom 5 (chapter)": GOLD}))]),
-        (260, [(6, "v22MoveExp", chart("clusteredBarChart", "Biggest export movers, change over selected years", "HS.Chapter", ["m:Exports Top Movers (chapter)"],
+        (260, [(6, "v22MoveExp", chart("clusteredBarChart", "Biggest export movers, change over selected period", "HS.Chapter", ["m:Exports Top Movers (chapter)"],
                                        sort=("m:Exports Change", "Descending"), colors={"m:Exports Top Movers (chapter)": NAVY})),
-               (6, "v23MoveImp", chart("clusteredBarChart", "Biggest import movers, change over selected years", "HS.Chapter", ["m:Imports Top Movers (chapter)"],
+               (6, "v23MoveImp", chart("clusteredBarChart", "Biggest import movers, change over selected period", "HS.Chapter", ["m:Imports Top Movers (chapter)"],
                                        sort=("m:Imports Change", "Descending"), colors={"m:Imports Top Movers (chapter)": GOLD}))]),
         (280, r3),
     ])
@@ -1221,9 +1255,9 @@ def pages_for(scope):
     pg.add("v20TreeExp", span_x(0), 200, span_w(4), 420, treemap("Exports by HS chapter (FOB)", "HS.Chapter", "Total Exports FOB"))
     pg.add("v21TreeImp", span_x(0), 640, span_w(4), 420, treemap("Imports by HS chapter", "HS.Chapter", "Imports Value"))
     pg.add("v22Matrix", span_x(4), 200, span_w(8), 860, matrix(
-        "HS hierarchy: chapter > heading > subheading > item",
+        "m:Product Table Title",
         ["HS.Chapter", "HS.Heading", "HS.Subheading", "HS.HS10 Item"], None,
-        ["m:Total Exports FOB", "m:FOB Share %", "m:FOB YoY %", "m:Imports Value", "m:Imports Share %", "m:Imports YoY %", "m:Trade Balance"],
+        ["m:Total Exports FOB", "m:FOB Share %", "m:FOB YoY %|Exports change %", "m:Imports Value", "m:Imports Share %", "m:Imports YoY %|Imports change %", "m:Trade Balance"],
         row_active_first_only=True))
     pages.append(pg)
 
@@ -1234,8 +1268,8 @@ def pages_for(scope):
             (430, [(6, "v20BarCountry", chart("clusteredBarChart", "Exports and imports by country", "Country.Country",
                                               ["m:Total Exports FOB", "m:Imports Value"], sort=("m:Total Trade", "Descending"),
                                               colors={"m:Total Exports FOB": NAVY, "m:Imports Value": GOLD})),
-                   (6, "v21Table", table("Country summary", ["Country.Country", "m:Total Exports FOB", "m:FOB Share %", "m:FOB YoY %",
-                                                              "m:Imports Value", "m:Imports Share %", "m:Imports YoY %", "m:Trade Balance"],
+                   (6, "v21Table", table("m:Country Table Title", ["Country.Country", "m:Total Exports FOB", "m:FOB Share %", "m:FOB YoY %|Exports change %",
+                                                              "m:Imports Value", "m:Imports Share %", "m:Imports YoY %|Imports change %", "m:Trade Balance"],
                                          sort=("m:Total Trade", "Descending")))]),
             (410, [(6, "v22LineExp", chart("lineChart", "Annual exports by country (FOB)", "Date.Year", ["m:Total Exports FOB"], series="Country.Country")),
                    (6, "v23LineImp", chart("lineChart", "Annual imports by country", "Date.Year", ["m:Imports Value"], series="Country.Country"))]),
@@ -1244,7 +1278,7 @@ def pages_for(scope):
     else:
         pg = new_page("pg04Partners", "Partners", TTL + ": trading partners", ["Window", "Period", "Basis", "MinBase", "Chapter"])
         layout(pg, [
-            (420, [(8, "v20Top10", table("Ten largest trading partners, selected years",
+            (420, [(8, "v20Top10", table("Ten largest trading partners, selected period",
                                          ["Country.Country", "m:Partner Total Trade (Top 10)", "m:Partner Exports (Top 10)", "m:Partner Imports (Top 10)",
                                           "m:Partner Balance (Top 10)", "m:Partner Rank Latest 12m (Top 10)", "m:Partner Rank Change (Top 10)"],
                                          sort=("m:Partner Total Trade (Top 10)", "Descending"))),
@@ -1256,7 +1290,7 @@ def pages_for(scope):
                                             sort=("m:Partner First Year Above Threshold", "Descending"), totals=False)),
                    (4, "v23Growth", table("Fastest growing markets", ["Country.Country", "m:Exports Latest 12m", "m:Exports Change %", "m:Imports Latest 12m", "m:Imports Change %"],
                                           sort=("m:Exports Change %", "Descending"))),
-                   (4, "v24Breadth", table("Range of products traded, selected years",
+                   (4, "v24Breadth", table("Range of products traded, selected period",
                                            ["Country.Country", "m:Exports Items Traded", "m:Imports Items Traded"], sort=("m:Exports Items Traded", "Descending")))]),
         ])
         pages.append(pg)
@@ -1277,7 +1311,7 @@ def pages_for(scope):
                    (6, "v24Supply", table("Import products by number of suppliers, HS6", ["HS.Subheading", "m:Imports Window Value", "m:Imports Partner Count",
                                                                                       "m:Imports Top Partner", "m:Imports Top Partner Share"],
                                           sort=("m:Imports Top Partner Share", "Descending")))]),
-            (250, [(12, "v25Vol", table("Volatility: variation in monthly value, selected years",
+            (250, [(12, "v25Vol", table("Volatility: variation in monthly value, selected period",
                                         ["HS.Chapter", "m:Exports Monthly CV", "m:Exports Lowest Month vs Average", "m:Imports Monthly CV", "m:Imports Lowest Month vs Average"],
                                         sort=("m:Exports Monthly CV", "Descending")))]),
         ])
@@ -1336,9 +1370,9 @@ def pages_for(scope):
             (420, [(4, "v20BigFive", chart("columnChart", "Exports by Big Five sector and the rest (FOB)", "Date.Year", ["m:Total Exports FOB"], series="HS.Big Five Group")),
                    (4, "v21Niche", chart("clusteredBarChart", "Fastest growing exports outside the Big Five", "HS.Chapter", ["m:Exports Niche Top 10 Growth %"],
                                          sort=("m:Exports Niche Top 10 Growth %", "Descending"), colors={"m:Exports Niche Top 10 Growth %": SAGE})),
-                   (4, "v22ReProd", chart("clusteredBarChart", "Re-exports by chapter, selected years", "HS.Chapter", ["m:Re-exports Top 10 (chapter)"],
+                   (4, "v22ReProd", chart("clusteredBarChart", "Re-exports by chapter, selected period", "HS.Chapter", ["m:Re-exports Top 10 (chapter)"],
                                           sort=("m:Re-exports Top 10 (chapter)", "Descending"), colors={"m:Re-exports Top 10 (chapter)": NAVY}))]),
-            (420, [(6, "v23ReDest", chart("clusteredBarChart", "Re-export destinations, selected years", "Country.Country", ["m:Re-exports Top 10 (country)"],
+            (420, [(6, "v23ReDest", chart("clusteredBarChart", "Re-export destinations, selected period", "Country.Country", ["m:Re-exports Top 10 (country)"],
                                           sort=("m:Re-exports Top 10 (country)", "Descending"), colors={"m:Re-exports Top 10 (country)": NAVY})),
                    (6, "v24DomRe", chart("lineChart", "Domestic exports and re-exports by month (FOB)", "Date.Year Month", ["m:Domestic Exports FOB", "m:Re-exports FOB"],
                                          colors={"m:Domestic Exports FOB": NAVY, "m:Re-exports FOB": GOLD}))]),
@@ -1346,14 +1380,14 @@ def pages_for(scope):
         pages.append(pg)
 
     # ---------- Import use (BEC) ----------
-    pg = new_page("pg12ImportUse", "Import use", TTL + ": imports by end use (capital, intermediate, consumption)", ["Window", "Period", "Basis", "BECCat", "Chapter", "Country"])
+    pg = new_page("pg12ImportUse", "Import use", TTL + (": imports by end use (capital, intermediate, consumption)" if ALL else ": imports by end use"), ["Window", "Period", "Basis", "BECCat", "Chapter", "Country"])
     layout(pg, [
         (140, [(3, "v10KpiCap", card("Capital goods, share of imports", "Capital Goods Share of Imports")),
                (3, "v11KpiInt", card("Intermediate goods, share of imports", "Intermediate Goods Share of Imports")),
                (3, "v12KpiCon", card("Consumption goods, share of imports", "Consumption Goods Share of Imports")),
                (3, "v13KpiUnc", card("Other and unclassified, share of imports", "Unclassified Share of Imports"))]),
         (340, [(5, "v20ColYear", chart("columnChart", "Imports by end use and year", "Date.Year", ["m:Imports Value"], series="BEC.Broad Category")),
-               (7, "v21TabCat", table("End use categories: selected years", ["BEC.Broad Category", "m:Imports Window Value", "m:Imports Share of Window",
+               (7, "v21TabCat", table("End use categories: selected period", ["BEC.Broad Category", "m:Imports Window Value", "m:Imports Share of Window",
                                                                               "m:Imports Latest 12m", "m:Imports Change %", "m:Imports Share Change (pts)"]))]),
         (340, [(6, "v22TabBec", table("BEC codes", ["BEC.BEC Description", "m:Imports Window Value", "m:Imports Share of Window", "m:Imports Change %"],
                                       sort=("m:Imports Window Value", "Descending"))),
@@ -1391,8 +1425,8 @@ def pages_for(scope):
     pg = Page("pg11Definitions", "Definitions and notes")
     pg.add("v00Title", 30, 15, 1100, 60, textbox([(None, TTL + ": definitions and notes", 20)]))
     pg.visuals[-1]["visual"]["objects"]["general"][0]["properties"]["paragraphs"][0]["textRuns"][0]["textStyle"]["fontWeight"] = "bold"
-    pg.add("v00DataNote", 1150, 15, 740, 60, base_visual("card", {"Values": {"projections": [proj("m:Data Note")]}}, "",
-           {"categoryLabels": [{"properties": {"show": lit("false")}}], "labels": [{"properties": {"fontSize": lit("11D")}}]}))
+    pg.add("v00DataNote", 1150, 4, 740, 86, base_visual("card", {"Values": {"projections": [proj("m:Data Note")]}}, "",
+           {"categoryLabels": [{"properties": {"show": lit("false")}}], "labels": [{"properties": {"fontSize": lit("11D")}}], "wordWrap": [{"properties": {"show": lit("true")}}]}))
     defs = [
         ("Values", None, 16),
         ("FOB (free on board) - ", "The value of exported goods at the New Zealand border, before international freight and insurance. Total exports are domestic exports plus re-exports.", 11),
@@ -1405,17 +1439,20 @@ def pages_for(scope):
         ("Unit value - ", "Value divided by quantity. Shown only where one unit of measure is in context, so kilograms and litres are never added together.", 11),
         ("Price and volume split - ", "Compares each item, unit and country line traded in both 12-month periods. Price effect is the change in unit value times current quantity. Volume effect is the change in quantity times the earlier unit value. The remainder is lines traded in only one period.", 11),
         ("Big Five - ", "Meat (chapter 02), dairy (04), meat preparations (16), forestry (44) and pulp and paper (47 and 48). Other chapters are grouped as Other.", 11),
-        ("HHI - ", "Herfindahl-Hirschman index: the sum of squared country shares times 10,000. Higher means more concentrated.", 11),
+        ("HHI - ", None if not ALL else "Herfindahl-Hirschman index: the sum of squared country shares times 10,000. Higher means more concentrated.", 11),
         ("Seasonal heatmaps - ", "Each cell is the month's share of its calendar year. The part year shows shares of the months so far, so its cells are not comparable with full years.", 11),
         ("Seasonal index - ", "A month's value divided by the average month of its year, averaged across full years. 1.00 is an average month.", 11),
         ("Peak month - ", "The month with the highest value in each year. The cards under the table on the Seasonality page show the month with the highest seasonal index across full years, so growth over time and the part year do not distort it.", 11),
     ]
+    defs = [d for d in defs if d[1] or d[2] == 16]
+    window_pages = "Overview (the two top 10 charts), Rankings, Partners, Concentration, Balance, Price and freight, Sectors and hub, and Import use" if ALL else "Overview (the two top 10 charts), Rankings, Balance, Price and freight, and Import use"
     notes = [
         ("Notes and caveats", None, 16),
         ("Scope - ", "@@SCOPE@@", 11),
-        ("Windows - ", "Period (1, 2, 5 or 10 years) and Window set the dates used on the Rankings, Partners, Concentration, Balance, Price and freight and Sectors pages. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.", 11),
+        ("Windows - ", "Period (1, 2, 5 or 10 years) and Window set the dates used on these pages: @@WINPAGES@@. The report opens on 1 year and rolling 12 months. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.", 11),
         ("Part year - ", "In Calendar years mode the part year is left out of the windows, so the latest year with 12 months is the end point. The part year appears through the year-to-date measures on the Overview page, which compare it with the same months of the previous year.", 11),
         ("Change over years - ", "Change compares the 12 months ending at the window end with the 12 months ending the selected number of years earlier. Rankings by value use the whole selected span.", 11),
+        ("Yearly change - ", "@@YEARPAGES@@ the latest year chosen with the year before. If that is the part year, it is compared with the same months of the year before.", 11),
         ("Provisional data - ", "The latest months are provisional and may be revised. Rolling windows include them. The data note at the top of each page names the first provisional month.", 11),
         ("Minimum base - ", "Percentage changes from very small bases can mislead. The Min base slicer hides a percentage when the comparison value is below the chosen amount.", 11),
         ("Import end use grouping - ", "BEC codes 11 and 12 are food and beverage parent codes with no stated use, so they sit in Other and unclassified. BEC code 32 (processed fuels) sits in intermediate goods.", 11),
@@ -1425,9 +1462,10 @@ def pages_for(scope):
         ("Import end use - ", "Imports only. The first six digits of each HS10 code are matched to the World Bank WITS concordance from HS to BEC (broad economic categories), using the HS version in force: HS 2012 for 2015 and 2016, HS 2017 for 2017 to 2021 and HS 2022 from 2022. BEC codes are grouped into capital goods (41, 521), intermediate goods (111, 121, 21, 22, 31, 32, 322, 42, 53) and consumption goods (112, 122, 51, 522, 61, 62, 63). Other and unclassified holds BEC 7, food and beverage codes 11 and 12 with no stated use, and codes not in the concordance, such as chapter 98 and coins.", 11),
         ("Source - ", "This work is based on/includes Stats NZ's data which are licensed by Stats NZ for reuse under the Creative Commons Attribution 4.0 International licence (creativecommons.org/licenses/by/4.0). @@CHANGES@@Stats NZ has not endorsed this work. HS to BEC concordance: World Bank, World Integrated Trade Solution (WITS).", 11),
     ]
-    scope_text = "Scope: all countries." if ALL else "Scope: Singapore, Indonesia, Malaysia and Viet Nam only. Rankings of partners, concentration, the Big Five and hub pages are in the all-countries report."
+    scope_text = "All countries." if ALL else "Singapore, Indonesia, Malaysia and Viet Nam only. Rankings of partners, concentration, the Big Five and hub pages are in the all-countries report."
     changes_text = "I combined the yearly files, matched imports to end-use categories and calculated the measures. " if ALL else "I filtered the sample files to four countries, matched imports to end-use categories and calculated the measures. "
-    notes = [(a, b.replace("@@SCOPE@@", scope_text).replace("@@CHANGES@@", changes_text) if b else b, c) for a, b, c in notes]
+    notes = [(a, b.replace("@@SCOPE@@", scope_text).replace("@@CHANGES@@", changes_text).replace("@@WINPAGES@@", window_pages)
+              .replace("@@YEARPAGES@@", "The change columns on the Products page compare" if ALL else "The change columns on the Products and Countries pages compare") if b else b, c) for a, b, c in notes]
     pg.add("v01Values", 30, 90, 900, 970, textbox(defs))
     pg.add("v02Notes", 960, 90, 930, 970, textbox(notes))
     pages.append(pg)
@@ -1445,8 +1483,8 @@ def build_report(rp_dir, sm_rel, display, scope):
     shutil.copytree(os.path.join(src, "StaticResources"), os.path.join(rp_dir, "StaticResources"), dirs_exist_ok=True)
     jwrite(os.path.join(D, "pages", "pages.json"), {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
-        # Definitions and notes comes first in the tabs, but the report opens on Overview.
-        "pageOrder": [p.id for p in sorted(pages, key=lambda p: p.id != "pg11Definitions")], "activePageName": "pg01Overview"})
+        # Definitions and notes comes last in the tabs, and the report opens on Overview.
+        "pageOrder": [p.id for p in pages], "activePageName": "pg01Overview"})
     for p in pages:
         jwrite(os.path.join(D, "pages", p.id, "page.json"), {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",

@@ -1,0 +1,21 @@
+-- Horizontal position on the scatter chart.
+-- For an economy, its GDP per capita. For the points that draw the line, an income between the lowest and highest in the selected year.
+-- Format: #,0
+Scatter Income =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+VAR Incomes =
+    FILTER(
+        ADDCOLUMNS(
+            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+            "@X", [GDP per Capita],
+            "@Y", [Life Expectancy]
+        ),
+        [@X] > 0 && NOT ISBLANK([@Y])
+    )
+RETURN
+IF(
+    ISBLANK(LineIncome),
+    CALCULATE([GDP per Capita], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    IF(LineIncome >= MINX(Incomes, [@X]) && LineIncome <= MAXX(Incomes, [@X]), LineIncome)
+)

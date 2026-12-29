@@ -119,7 +119,8 @@
                 }
               },
               "queryRef": "_Measures.FOB YoY %",
-              "nativeQueryRef": "FOB YoY %"
+              "nativeQueryRef": "Exports change %",
+              "displayName": "Exports change %"
             },
             {
               "field": {
@@ -161,7 +162,8 @@
                 }
               },
               "queryRef": "_Measures.Imports YoY %",
-              "nativeQueryRef": "Imports YoY %"
+              "nativeQueryRef": "Imports change %",
+              "displayName": "Imports change %"
             },
             {
               "field": {
@@ -310,8 +312,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'HS hierarchy: chapter > heading > subheading > item'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Product Table Title"
                 }
               }
             }

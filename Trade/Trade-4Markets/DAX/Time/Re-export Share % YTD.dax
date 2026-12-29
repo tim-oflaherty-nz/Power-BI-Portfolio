@@ -1,0 +1,1 @@
+CALCULATE ( [Re-export Share %], DATESYTD ( 'Date'[Date] ) )

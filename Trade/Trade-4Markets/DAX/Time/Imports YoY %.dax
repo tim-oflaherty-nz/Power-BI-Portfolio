@@ -1,1 +1,4 @@
-DIVIDE ( [Imports Value] - [Imports Value PY], ABS ( [Imports Value PY] ) )
+VAR Y = MAX ( 'Date'[Year] )
+VAR ThisYear = CALCULATE ( [Imports Value], KEEPFILTERS ( 'Date'[Year] = Y ) )
+VAR YearBefore = CALCULATE ( [Imports Value PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )

@@ -1,0 +1,11 @@
+-- Table title made from the selected indicator and year.
+-- Format: Text
+Comparison Table Title =
+VAR IndicatorName = SELECTEDVALUE(DimIndicator[ShortName])
+VAR Y = SELECTEDVALUE(DimYear[Year])
+RETURN
+IF(
+    ISBLANK(IndicatorName) || ISBLANK(Y),
+    "Select one indicator and one year",
+    IndicatorName & " in " & Y
+)

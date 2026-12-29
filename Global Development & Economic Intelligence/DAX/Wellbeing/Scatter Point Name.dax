@@ -1,0 +1,5 @@
+-- Name of the economy under the pointer on the scatter chart.
+-- Needed because only some economies are labelled.
+-- Format: Text
+Scatter Point Name =
+SELECTEDVALUE('Scatter Points'[Point Name])

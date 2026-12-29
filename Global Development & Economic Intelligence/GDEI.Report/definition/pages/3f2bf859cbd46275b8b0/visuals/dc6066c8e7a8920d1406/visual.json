@@ -87,8 +87,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Population'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Population Card Title"
                 }
               }
             }

@@ -80,8 +80,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Life Expectancy (Years)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Life Expectancy Card Title"
                 }
               }
             }

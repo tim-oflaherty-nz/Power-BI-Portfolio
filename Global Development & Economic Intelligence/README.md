@@ -12,26 +12,27 @@ The data is real and public. It has gaps: about 15% of the country, indicator an
 
 | Page | What it shows |
 |---|---|
-| Definitions and notes | What the 16 indicators and the calculations mean, the limits of the data, and its source and licence |
 | Global overview | World population, GDP growth, GDP per capita and life expectancy, the ten highest GDP per capita figures, and the median by region |
-| Growth versus Wellbeing | Life expectancy against income, and the countries where people live longer or shorter lives than income suggests |
 | Country Comparison | One indicator across the countries you choose: trend, yearly change, global rank and latest figure |
+| Growth versus Wellbeing | Life expectancy against income, with a line showing what is typical at each income, and the countries where people live longer or shorter lives than income suggests |
 | Country Profile | One country or region at a glance, beside its region and the world |
+| Definitions and notes | What the 16 indicators and the calculations mean, the limits of the data, and its source and licence |
 
 ## The model
 
-A star schema: one fact table (country, indicator and year) with dimensions for country, indicator and year.
+A star schema: one fact table (country, indicator and year) with dimensions for country, indicator and year. A separate table, `Scatter Points`, only draws the scatter chart.
 
 Things worth a look:
 
-- **Regression in DAX.** `Expected Life Expectancy` uses `LINESTX` to fit life expectancy to the log of GDP per capita across all economies. `Years vs Expected` is the gap between a country and that line. It shows an association, not a cause.
+- **Regression in DAX.** `Expected Life Expectancy` uses `LINESTX` to fit life expectancy to the log of GDP per capita across all economies. `Years vs Expected` is the gap between a country and that line, and a small calculated table (`Scatter Points`) draws the line on the chart. It shows an association, not a cause.
 - **No adding up things that don't add.** `Indicator Value` returns blank unless exactly one country, one indicator and one year are in context, so percentages and indexes are never summed.
+- **Headlines that update.** The sentences at the top of two pages are measures, so the figures follow the year chosen.
 - **Latest available year.** Indicators finish in different years. The latest value measures find the most recent year with data, and the tables show that year beside the figure.
 - **Rank that ignores the slicers.** `Global Rank` compares a country with every economy that has a value, whatever region or countries are selected. Rank 1 is the highest value, which isn't always the best result.
 - **Countries and groups kept apart.** The World Bank data mixes countries with groups such as World and South Asia. `IsAggregate` keeps the groups out of rankings and medians.
 - **Checks kept in Power Query.** Six `Check_` queries test for duplicate keys, unmatched codes and missing values.
 
-All 26 measures are explained in [DAX measures.md](<DAX measures.md>), and each is saved as a `.dax` file under [DAX](DAX).
+All 39 measures are explained in [DAX measures.md](<DAX measures.md>), and each is saved as a `.dax` file under [DAX](DAX).
 
 ## Open it
 

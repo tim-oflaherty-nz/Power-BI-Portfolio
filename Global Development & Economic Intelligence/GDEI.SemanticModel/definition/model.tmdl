@@ -18,6 +18,7 @@ ref table DimYear
 ref table DimCountry
 ref table FactIndicators
 ref table _Measures
+ref table 'Scatter Points'
 
 ref cultureInfo en-NZ
 

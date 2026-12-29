@@ -1,0 +1,11 @@
+-- Bubble size on the scatter chart.
+-- For an economy, its population. The points that draw the line get the smallest size.
+-- Format: #,0
+Scatter Population =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+RETURN
+IF(
+    ISBLANK(SELECTEDVALUE('Scatter Points'[Line Income])),
+    CALCULATE([Population], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    1
+)

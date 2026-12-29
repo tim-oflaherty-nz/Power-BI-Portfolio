@@ -1,0 +1,24 @@
+-- Vertical position on the scatter chart.
+-- For an economy, its life expectancy. For the points that draw the line, the life expectancy typical at that income, from the same fit as Expected Life Expectancy. Slicers for region and income group don't move the line.
+-- Format: 0.0
+Scatter Life Expectancy =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+VAR Points =
+    FILTER(
+        ADDCOLUMNS(
+            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+            "@X", [GDP per Capita],
+            "@Y", [Life Expectancy]
+        ),
+        [@X] > 0 && NOT ISBLANK([@Y])
+    )
+RETURN
+IF(
+    ISBLANK(LineIncome),
+    CALCULATE([Life Expectancy], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    IF(
+        COUNTROWS(Points) > 2,
+        MAXX(LINESTX(Points, [@Y], LN([@X])), [Intercept] + [Slope1] * LN(LineIncome))
+    )
+)

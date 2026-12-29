@@ -37,7 +37,7 @@
                     }
                   },
                   {
-                    "value": "Scope: Singapore, Indonesia, Malaysia and Viet Nam only. Rankings of partners, concentration, the Big Five and hub pages are in the all-countries report.",
+                    "value": "Singapore, Indonesia, Malaysia and Viet Nam only. Rankings of partners, concentration, the Big Five and hub pages are in the all-countries report.",
                     "textStyle": {
                       "fontSize": "11pt"
                     }
@@ -54,7 +54,7 @@
                     }
                   },
                   {
-                    "value": "Period (1, 2, 5 or 10 years) and Window set the dates used on the Rankings, Partners, Concentration, Balance, Price and freight and Sectors pages. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.",
+                    "value": "Period (1, 2, 5 or 10 years) and Window set the dates used on these pages: Overview (the two top 10 charts), Rankings, Balance, Price and freight, and Import use. The report opens on 1 year and rolling 12 months. Rolling 12 months ends at the latest month with data. Calendar years ends at 31 December of the last full year.",
                     "textStyle": {
                       "fontSize": "11pt"
                     }
@@ -89,6 +89,23 @@
                   },
                   {
                     "value": "Change compares the 12 months ending at the window end with the 12 months ending the selected number of years earlier. Rankings by value use the whole selected span.",
+                    "textStyle": {
+                      "fontSize": "11pt"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Yearly change - ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "fontWeight": "bold"
+                    }
+                  },
+                  {
+                    "value": "The change columns on the Products and Countries pages compare the latest year chosen with the year before. If that is the part year, it is compared with the same months of the year before.",
                     "textStyle": {
                       "fontSize": "11pt"
                     }

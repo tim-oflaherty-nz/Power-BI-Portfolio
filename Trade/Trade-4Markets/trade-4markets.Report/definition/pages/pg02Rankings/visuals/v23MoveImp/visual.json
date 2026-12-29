@@ -106,7 +106,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Biggest import movers, change over selected years'"
+                  "Value": "'Biggest import movers, change over selected period'"
                 }
               }
             }

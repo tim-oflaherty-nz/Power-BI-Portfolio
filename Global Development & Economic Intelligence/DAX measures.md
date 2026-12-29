@@ -1,8 +1,8 @@
 # DAX measures
 
-The report has 26 measures, all in the `_Measures` table and grouped here by display folder. Each one also has a description in the model, which Power BI Desktop shows when you hover over it in the Data pane, and its own `.dax` file under [DAX](DAX).
+The report has 39 measures, all in the `_Measures` table and grouped here by display folder. Each one also has a description in the model, which Power BI Desktop shows when you hover over it in the Data pane, and its own `.dax` file under [DAX](DAX).
 
-Last updated: 23 December 2026
+Last updated: 30 December 2026
 
 ## Before you use them
 
@@ -16,6 +16,8 @@ Last updated: 23 December 2026
 
 | Measure | Folder | What it shows |
 |---|---|---|
+| Overview Headline | Headlines | One-sentence finding for the Global overview: world and New Zealand GDP per capita for the selected year, the change on the year before, and New Zealand's rank. |
+| Wellbeing Headline | Headlines | Answer to the question in the page heading for the selected year, with New Zealand and Indonesia as examples. |
 | Indicator Value | Base | The value of one indicator for one country or group in one year. |
 | World Value | Base | The World Bank's own figure for the world, whatever country is selected. |
 | Median Value | Base | Middle value across the countries in the current selection, for one indicator and one year. |
@@ -32,16 +34,95 @@ Last updated: 23 December 2026
 | Indicator Title | Comparison | Chart title made from the selected indicator's name and unit. |
 | Indicator Note | Comparison | Definition and analytical note for the selected indicator. |
 | Global Rank | Comparison | Position among all economies with a value, where 1 is the highest value. |
+| Latest Value Title | Comparison | Bar chart title that names the last year it looks at. |
+| Comparison Table Title | Comparison | Table title made from the selected indicator and year. |
 | GDP per capita | Wellbeing | GDP per person, adjusted for price differences between countries (PPP, constant 2021 international dollars). |
 | Life Expectancy | Wellbeing | Life expectancy at birth, in years. |
 | Population | Wellbeing | Total population. |
 | Expected Life Expectancy | Wellbeing | Life expectancy that would be typical for a country's income in the selected year. |
 | Years vs Expected | Wellbeing | Actual life expectancy minus the life expectancy expected at that income. |
 | Variation Explained | Wellbeing | Share of the variation in life expectancy between economies that is linked to income (R squared). |
+| Scatter Income | Wellbeing | Horizontal position on the scatter chart. |
+| Scatter Life Expectancy | Wellbeing | Vertical position on the scatter chart. |
+| Scatter Population | Wellbeing | Bubble size on the scatter chart. |
+| Scatter Years vs Expected | Wellbeing | Years vs Expected for the economy under the pointer on the scatter chart. |
+| Scatter Point Name | Wellbeing | Name of the economy under the pointer on the scatter chart. |
 | Region Latest | Profile | The World Bank figure for the selected country's region, for the same year as the country's latest value. |
 | World Latest | Profile | The World Bank figure for the world, for the same year as the selected country's or region's latest value. |
 | Region Trend | Profile | The World Bank figure for the selected country's region, year by year. |
 | Profile Title | Profile | Table title made from the selected country or region. |
+| Population Card Title | Profile | Card title that shows the year of the population figure, because the latest year differs between indicators. |
+| GDP per Capita Card Title | Profile | Card title that shows the year of the GDP per capita figure, because the latest year differs between indicators. |
+| GDP Growth Card Title | Profile | Card title that shows the year of the GDP growth figure, because the latest year differs between indicators. |
+| Life Expectancy Card Title | Profile | Card title that shows the year of the life expectancy figure, because the latest year differs between indicators. |
+
+## Headlines
+
+The one-sentence findings at the top of two pages.
+
+### Overview Headline
+
+One-sentence finding for the Global overview: world and New Zealand GDP per capita for the selected year, the change on the year before, and New Zealand's rank. Region and income slicers don't change it.
+
+- **Format:** Text
+- **Builds on:** World Value, Indicator Value, Previous Year Value, Global Rank
+- **Used on:** Global overview headline.
+
+```dax
+Overview Headline =
+VAR Y = SELECTEDVALUE(DimYear[Year])
+VAR Income = "NY.GDP.PCAP.PP.KD"
+VAR WorldNow = CALCULATE([World Value], DimIndicator[IndicatorCode] = Income)
+VAR WorldBefore =
+    CALCULATE([World Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimYear), DimYear[Year] = Y - 1)
+VAR NZNow =
+    CALCULATE([Indicator Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR NZBefore =
+    CALCULATE([Previous Year Value], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR NZRank =
+    CALCULATE([Global Rank], DimIndicator[IndicatorCode] = Income, REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL")
+VAR WorldChange = ROUND(DIVIDE(WorldNow - WorldBefore, WorldBefore), 3)
+VAR NZChange = ROUND(DIVIDE(NZNow - NZBefore, NZBefore), 3)
+VAR WorldMove =
+    SWITCH(TRUE(), WorldChange > 0, "rose " & FORMAT(WorldChange, "0.0%") & " to ", WorldChange < 0, "fell " & FORMAT(-WorldChange, "0.0%") & " to ", "held at ")
+VAR NZMove =
+    SWITCH(TRUE(), NZChange > 0, "rose " & FORMAT(NZChange, "0.0%") & " to ", NZChange < 0, "fell " & FORMAT(-NZChange, "0.0%") & " to ", "held at ")
+VAR WorldText =
+    IF(ISBLANK(WorldBefore), "World income per person was ", "World income per person " & WorldMove) & FORMAT(WorldNow, "$#,0") & " in " & Y & "."
+VAR NZText =
+    IF(ISBLANK(NZBefore), " New Zealand's was ", " New Zealand's " & NZMove) & FORMAT(NZNow, "$#,0") & ", ranking " & NZRank & " among all economies."
+RETURN
+IF(
+    ISBLANK(Y) || ISBLANK(WorldNow),
+    "Select one year.",
+    WorldText & IF(NOT ISBLANK(NZNow), NZText)
+)
+```
+
+### Wellbeing Headline
+
+Answer to the question in the page heading for the selected year, with New Zealand and Indonesia as examples. Says so when the year has no life expectancy data. Region and income slicers don't change it.
+
+- **Format:** Text
+- **Builds on:** Variation Explained, Years vs Expected
+- **Used on:** Growth versus Wellbeing headline.
+
+```dax
+Wellbeing Headline =
+VAR Y = SELECTEDVALUE(DimYear[Year])
+VAR Linked = [Variation Explained]
+VAR NZGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "NZL"), 1)
+VAR IDGap = ROUND(CALCULATE([Years vs Expected], REMOVEFILTERS(DimCountry), DimCountry[CountryCode] = "IDN"), 1)
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Y), "Select one year.",
+    ISBLANK(Linked), "There is no life expectancy data for " & Y & ". Choose an earlier year.",
+    "Broadly, yes: in " & Y & ", " & FORMAT(Linked, "0%") & " of the variation in life expectancy was linked to income. Life expectancy in New Zealand was "
+        & FORMAT(ABS(NZGap), "0.0") & " years " & IF(NZGap >= 0, "above", "below") & " what income suggests. Indonesia's was "
+        & FORMAT(ABS(IDGap), "0.0") & " years " & IF(IDGap >= 0, "above", "below") & "."
+)
+```
 
 ## Base
 
@@ -182,7 +263,7 @@ The indicator value one calendar year before the selected year. Blank if more th
 
 - **Format:** `#,0.00`
 - **Builds on:** Indicator Value
-- **Used on:** Country Comparison, through the two year on year measures.
+- **Used on:** Country Comparison, through the two year on year measures, and the Global overview headline.
 
 ```dax
 Previous Year Value =
@@ -333,7 +414,7 @@ Position among all economies with a value, where 1 is the highest value. Highest
 
 - **Format:** `0`
 - **Builds on:** Indicator Value
-- **Used on:** Country Comparison table.
+- **Used on:** Country Comparison table, and the Global overview headline.
 
 ```dax
 Global Rank =
@@ -350,6 +431,39 @@ IF(
 )
 ```
 
+### Latest Value Title
+
+Bar chart title that names the last year it looks at. The bars show each country's most recent figure up to that year, so later data on the line chart is left out.
+
+- **Format:** Text
+- **Builds on:** No other measures
+- **Used on:** Country Comparison bar chart title.
+
+```dax
+Latest Value Title =
+"Latest figure, up to " & MAX(DimYear[Year])
+```
+
+### Comparison Table Title
+
+Table title made from the selected indicator and year.
+
+- **Format:** Text
+- **Builds on:** No other measures
+- **Used on:** Country Comparison table title.
+
+```dax
+Comparison Table Title =
+VAR IndicatorName = SELECTEDVALUE(DimIndicator[ShortName])
+VAR Y = SELECTEDVALUE(DimYear[Year])
+RETURN
+IF(
+    ISBLANK(IndicatorName) || ISBLANK(Y),
+    "Select one indicator and one year",
+    IndicatorName & " in " & Y
+)
+```
+
 ## Wellbeing
 
 The link between income and life expectancy.
@@ -360,7 +474,7 @@ GDP per person, adjusted for price differences between countries (PPP, constant 
 
 - **Format:** `#,0`
 - **Builds on:** Indicator Value
-- **Used on:** Growth versus Wellbeing.
+- **Used on:** Growth versus Wellbeing, through the Scatter measures and Expected Life Expectancy.
 
 ```dax
 GDP per capita =
@@ -373,7 +487,7 @@ Life expectancy at birth, in years. Fixed to one indicator, so it works without 
 
 - **Format:** `0.0`
 - **Builds on:** Indicator Value
-- **Used on:** Growth versus Wellbeing.
+- **Used on:** Growth versus Wellbeing, through the Scatter measures and Years vs Expected.
 
 ```dax
 Life Expectancy =
@@ -388,7 +502,7 @@ Total population. Fixed to one indicator, so it works without an indicator slice
 
 - **Format:** `#,0`
 - **Builds on:** Indicator Value
-- **Used on:** Growth versus Wellbeing.
+- **Used on:** Growth versus Wellbeing, through Scatter Population.
 
 ```dax
 Population =
@@ -433,7 +547,7 @@ Actual life expectancy minus the life expectancy expected at that income. Positi
 
 - **Format:** `0.0`
 - **Builds on:** Life Expectancy, Expected Life Expectancy
-- **Used on:** Growth versus Wellbeing.
+- **Used on:** Growth versus Wellbeing bar charts, headline and scatter chart tooltip.
 
 ```dax
 Years vs Expected =
@@ -449,7 +563,7 @@ Share of the variation in life expectancy between economies that is linked to in
 
 - **Format:** `0%;-0%;0%`
 - **Builds on:** GDP per capita, Life Expectancy
-- **Used on:** Growth versus Wellbeing card.
+- **Used on:** Growth versus Wellbeing card and headline.
 
 ```dax
 Variation Explained =
@@ -467,6 +581,114 @@ IF(
     HASONEVALUE(DimYear[Year]) && COUNTROWS(Points) > 2,
     MAXX(LINESTX(Points, [@Y], LN([@X])), [CoefficientOfDetermination])
 )
+```
+
+### Scatter Income
+
+Horizontal position on the scatter chart. For an economy, its GDP per capita. For the points that draw the line, an income between the lowest and highest in the selected year.
+
+- **Format:** #,0
+- **Builds on:** GDP per capita, Life Expectancy
+- **Used on:** Growth versus Wellbeing scatter chart.
+
+```dax
+Scatter Income =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+VAR Incomes =
+    FILTER(
+        ADDCOLUMNS(
+            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+            "@X", [GDP per Capita],
+            "@Y", [Life Expectancy]
+        ),
+        [@X] > 0 && NOT ISBLANK([@Y])
+    )
+RETURN
+IF(
+    ISBLANK(LineIncome),
+    CALCULATE([GDP per Capita], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    IF(LineIncome >= MINX(Incomes, [@X]) && LineIncome <= MAXX(Incomes, [@X]), LineIncome)
+)
+```
+
+### Scatter Life Expectancy
+
+Vertical position on the scatter chart. For an economy, its life expectancy. For the points that draw the line, the life expectancy typical at that income, from the same fit as Expected Life Expectancy. Slicers for region and income group don't move the line.
+
+- **Format:** 0.0
+- **Builds on:** GDP per capita, Life Expectancy
+- **Used on:** Growth versus Wellbeing scatter chart.
+
+```dax
+Scatter Life Expectancy =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+VAR LineIncome = SELECTEDVALUE('Scatter Points'[Line Income])
+VAR Points =
+    FILTER(
+        ADDCOLUMNS(
+            FILTER(ALL(DimCountry), NOT DimCountry[IsAggregate]),
+            "@X", [GDP per Capita],
+            "@Y", [Life Expectancy]
+        ),
+        [@X] > 0 && NOT ISBLANK([@Y])
+    )
+RETURN
+IF(
+    ISBLANK(LineIncome),
+    CALCULATE([Life Expectancy], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    IF(
+        COUNTROWS(Points) > 2,
+        MAXX(LINESTX(Points, [@Y], LN([@X])), [Intercept] + [Slope1] * LN(LineIncome))
+    )
+)
+```
+
+### Scatter Population
+
+Bubble size on the scatter chart. For an economy, its population. The points that draw the line get the smallest size.
+
+- **Format:** #,0
+- **Builds on:** Population
+- **Used on:** Growth versus Wellbeing scatter chart.
+
+```dax
+Scatter Population =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+RETURN
+IF(
+    ISBLANK(SELECTEDVALUE('Scatter Points'[Line Income])),
+    CALCULATE([Population], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode]))),
+    1
+)
+```
+
+### Scatter Years vs Expected
+
+Years vs Expected for the economy under the pointer on the scatter chart. Blank for the points that draw the line.
+
+- **Format:** 0.0
+- **Builds on:** Years vs Expected
+- **Used on:** Growth versus Wellbeing scatter chart tooltip.
+
+```dax
+Scatter Years vs Expected =
+VAR PointKey = SELECTEDVALUE('Scatter Points'[Point Key])
+RETURN
+CALCULATE([Years vs Expected], KEEPFILTERS(TREATAS({ PointKey }, DimCountry[CountryCode])))
+```
+
+### Scatter Point Name
+
+Name of the economy under the pointer on the scatter chart. Needed because only some economies are labelled.
+
+- **Format:** Text
+- **Builds on:** No other measures
+- **Used on:** Growth versus Wellbeing scatter chart tooltip.
+
+```dax
+Scatter Point Name =
+SELECTEDVALUE('Scatter Points'[Point Name])
 ```
 
 ## Profile
@@ -551,4 +773,64 @@ Table title made from the selected country or region. Asks the reader to select 
 ```dax
 Profile Title =
 SELECTEDVALUE(DimCountry[CountryName], "Select one country or region") & " at a glance"
+```
+
+### Population Card Title
+
+Card title that shows the year of the population figure, because the latest year differs between indicators.
+
+- **Format:** Text
+- **Builds on:** Latest Available Year
+- **Used on:** Country Profile card title.
+
+```dax
+Population Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "SP.POP.TOTL")
+RETURN
+IF(ISBLANK(LatestYear), "Population", "Population (" & LatestYear & ")")
+```
+
+### GDP per Capita Card Title
+
+Card title that shows the year of the GDP per capita figure, because the latest year differs between indicators.
+
+- **Format:** Text
+- **Builds on:** Latest Available Year
+- **Used on:** Country Profile card title.
+
+```dax
+GDP per Capita Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.PCAP.PP.KD")
+RETURN
+IF(ISBLANK(LatestYear), "GDP per capita", "GDP per capita (PPP $, " & LatestYear & ")")
+```
+
+### GDP Growth Card Title
+
+Card title that shows the year of the GDP growth figure, because the latest year differs between indicators.
+
+- **Format:** Text
+- **Builds on:** Latest Available Year
+- **Used on:** Country Profile card title.
+
+```dax
+GDP Growth Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.MKTP.KD.ZG")
+RETURN
+IF(ISBLANK(LatestYear), "GDP growth", "GDP growth (%, " & LatestYear & ")")
+```
+
+### Life Expectancy Card Title
+
+Card title that shows the year of the life expectancy figure, because the latest year differs between indicators.
+
+- **Format:** Text
+- **Builds on:** Latest Available Year
+- **Used on:** Country Profile card title.
+
+```dax
+Life Expectancy Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "SP.DYN.LE00.IN")
+RETURN
+IF(ISBLANK(LatestYear), "Life expectancy", "Life expectancy (years, " & LatestYear & ")")
 ```

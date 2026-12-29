@@ -1,0 +1,6 @@
+-- Card title that shows the year of the GDP growth figure, because the latest year differs between indicators.
+-- Format: Text
+GDP Growth Card Title =
+VAR LatestYear = CALCULATE([Latest Available Year], DimIndicator[IndicatorCode] = "NY.GDP.MKTP.KD.ZG")
+RETURN
+IF(ISBLANK(LatestYear), "GDP growth", "GDP growth (%, " & LatestYear & ")")

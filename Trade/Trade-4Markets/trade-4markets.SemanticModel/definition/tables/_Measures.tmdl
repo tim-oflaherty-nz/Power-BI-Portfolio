@@ -84,11 +84,40 @@ table _Measures
 			        CALCULATE ( MIN ( Exports[MonthDate] ), Exports[Status] = "Provisional", REMOVEFILTERS () )
 			    )
 			RETURN
-			    "Data to " & FORMAT ( Latest, "mmmm yyyy" )
-			        & IF ( NOT ISBLANK ( Prov ), ". " & FORMAT ( Prov, "mmmm yyyy" ) & " onward is provisional.", "." )
-			        & " Values NZD. Exports FOB, imports " & [Sel Import Basis] & ". Scope: Singapore, Indonesia, Malaysia and Viet Nam only."
+			    "Singapore, Indonesia, Malaysia and Viet Nam only. Data to " & FORMAT ( Latest, "mmmm yyyy" )
+			        & IF ( NOT ISBLANK ( Prov ), ", provisional from " & FORMAT ( Prov, "mmmm yyyy" ) )
+			        & ". Values in NZD: exports FOB, imports " & [Sel Import Basis] & "."
 		displayFolder: Info
 		lineageTag: 5a26a26c-cd2c-5d85-8ca9-133f8b3ffe23
+
+	/// Re-exports as a share of exports, from 1 January to the latest month in the selection
+	measure 'Re-export Share % YTD' = CALCULATE ( [Re-export Share %], DATESYTD ( 'Date'[Date] ) )
+		formatString: 0.0%
+		displayFolder: Time
+		lineageTag: 034f4d68-8a4e-54a1-864c-0f9e49973592
+
+	/// Says which years the yearly change measures compare, for use in titles
+	measure 'YoY Note' =
+			VAR Y = MAX ( 'Date'[Year] )
+			VAR Latest = [Latest Data Month]
+			RETURN
+			    IF (
+			        Y = YEAR ( Latest ) && MONTH ( Latest ) < 12,
+			        "change compares January to " & FORMAT ( Latest, "mmmm" ) & " " & Y & " with the same months of " & Y - 1,
+			        "change compares " & Y & " with " & Y - 1
+			    )
+		displayFolder: Info
+		lineageTag: 2ac9c423-965d-5bb8-a022-2fa1d5cbfef9
+
+	/// Title of the Country summary table
+	measure 'Country Table Title' = "Country summary: " & [YoY Note]
+		displayFolder: Info
+		lineageTag: 53b14825-f315-5b6c-b34f-995edb1177ce
+
+	/// Title of the HS hierarchy table
+	measure 'Product Table Title' = "Chapter > heading > subheading > item: " & [YoY Note]
+		displayFolder: Info
+		lineageTag: 55c3d72a-0c17-541f-ae4e-ca05b9202cf5
 
 	measure 'Countries Count' = DISTINCTCOUNT ( Country[Country] )
 		formatString: #,0
@@ -192,7 +221,12 @@ table _Measures
 		displayFolder: Time
 		lineageTag: 455512b8-c3dd-537a-9e3d-bb9a105c1a4d
 
-	measure 'FOB YoY %' = DIVIDE ( [Total Exports FOB] - [Total Exports FOB PY], ABS ( [Total Exports FOB PY] ) )
+	/// Change on the year before, for the latest year in the selection. A part year is compared with the same months of the year before.
+	measure 'FOB YoY %' =
+			VAR Y = MAX ( 'Date'[Year] )
+			VAR ThisYear = CALCULATE ( [Total Exports FOB], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			VAR YearBefore = CALCULATE ( [Total Exports FOB PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Time
 		lineageTag: 2dc15084-b7a8-557e-9321-bec81235caea
@@ -227,7 +261,12 @@ table _Measures
 		displayFolder: Time
 		lineageTag: 94edd269-3de5-5ca7-b6c4-5338fc7611d3
 
-	measure 'Imports YoY %' = DIVIDE ( [Imports Value] - [Imports Value PY], ABS ( [Imports Value PY] ) )
+	/// Change on the year before, for the latest year in the selection. A part year is compared with the same months of the year before.
+	measure 'Imports YoY %' =
+			VAR Y = MAX ( 'Date'[Year] )
+			VAR ThisYear = CALCULATE ( [Imports Value], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			VAR YearBefore = CALCULATE ( [Imports Value PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Time
 		lineageTag: 3167ec90-4636-595c-a4d0-56e658adfab5
@@ -262,7 +301,12 @@ table _Measures
 		displayFolder: Time
 		lineageTag: d770fd80-f9e3-510f-9eed-952ca7eabca5
 
-	measure 'Trade Balance YoY %' = DIVIDE ( [Trade Balance] - [Trade Balance PY], ABS ( [Trade Balance PY] ) )
+	/// Change on the year before, for the latest year in the selection. A part year is compared with the same months of the year before.
+	measure 'Trade Balance YoY %' =
+			VAR Y = MAX ( 'Date'[Year] )
+			VAR ThisYear = CALCULATE ( [Trade Balance], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			VAR YearBefore = CALCULATE ( [Trade Balance PY], KEEPFILTERS ( 'Date'[Year] = Y ) )
+			RETURN DIVIDE ( ThisYear - YearBefore, ABS ( YearBefore ) )
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: Time
 		lineageTag: 5a90ead9-4731-53d1-8e3f-202789e5fca3
